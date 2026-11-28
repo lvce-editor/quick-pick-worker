@@ -1,6 +1,8 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import type { CommandPaletteLayout } from '../CommandPaletteScope/CommandPaletteScope.ts'
 import type { ProtoVisibleItem } from '../ProtoVisibleItem/ProtoVisibleItem.ts'
 import * as CollectWarnings from '../CollectWarnings/CollectWarnings.ts'
+import { isCommandPaletteScope, isVisibleInLayout } from '../CommandPaletteScope/CommandPaletteScope.ts'
 import * as CommandQuickPickCache from '../CommandQuickPickCache/CommandQuickPickCache.ts'
 import * as ErrorHandling from '../ErrorHandling/ErrorHandling.ts'
 import * as MenuEntriesState from '../MenuEntriesState/MenuEntriesState.ts'
@@ -117,6 +119,7 @@ const toCachedCommands = (items: readonly any[]): readonly CommandQuickPickCache
     ...(item.args !== undefined && { args: item.args }),
     id: String(item.id),
     label: typeof item.label === 'string' ? item.label : String(item.id),
+    ...(isCommandPaletteScope(item.paletteScope) && { paletteScope: item.paletteScope }),
   }))
   return CommandQuickPickCache.isCacheableCommands(commands) ? commands : undefined
 }
@@ -177,7 +180,12 @@ const toProtoVisibleItem = (item: any): ProtoVisibleItem => {
 export const getPicks = async (
   value: string,
   args: any,
-  { applicationId, assetDir = '', platform = 0 }: { assetDir?: string; platform?: number; applicationId?: string } = {},
+  {
+    applicationId,
+    assetDir = '',
+    commandPaletteLayout = 'ide',
+    platform = 0,
+  }: { applicationId?: string; assetDir?: string; commandPaletteLayout?: CommandPaletteLayout; platform?: number } = {},
 ): Promise<readonly ProtoVisibleItem[]> => {
   let cacheEnabled = false
   try {
@@ -197,6 +205,6 @@ export const getPicks = async (
     await saveCommandCache(applicationId, assetDir, platform, cached, builtinResponse, extensionResponse, builtinPicks, extensionPicks)
   }
   const allPicks = [...builtinPicks, ...extensionPicks]
-  const converted = allPicks.map(toProtoVisibleItem)
+  const converted = allPicks.filter((item: any) => isVisibleInLayout(item, commandPaletteLayout)).map(toProtoVisibleItem)
   return value === '>' ? converted.toSorted((a, b) => a.label.localeCompare(b.label)) : converted
 }

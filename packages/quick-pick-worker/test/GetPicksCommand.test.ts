@@ -1,5 +1,6 @@
 import { expect, jest, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
+import type { CommandPaletteLayout } from '../src/parts/CommandPaletteScope/CommandPaletteScope.ts'
 import type { ProtoVisibleItem } from '../src/parts/ProtoVisibleItem/ProtoVisibleItem.ts'
 import * as CacheWorker from '../src/parts/CacheWorker/CacheWorker.ts'
 import * as GetPicksCommand from '../src/parts/GetPicksCommand/GetPicksCommand.ts'
@@ -318,4 +319,72 @@ test('keeps command selection usable when cache storage is unavailable', async (
 
   expect(result.map((item) => (item as CommandItem).id)).toEqual(['available.builtin', 'QuickPick.changeLanguageMode', 'ext.available.extension'])
   expect(mockRpc.invocations).toContainEqual(['ExtensionHost.getCommands', '', 0, undefined, null])
+})
+
+const getCommandIdsForLayout = async (commandPaletteLayout: CommandPaletteLayout): Promise<readonly string[]> => {
+  const picks = await GetPicksCommand.getPicks('', [], { commandPaletteLayout })
+  return picks.map((item) => (item as CommandItem).id)
+}
+
+test('filters cached command contributions for each layout without pruning the cache', async () => {
+  const builtin = [
+    { id: 'Main.CloseEditor', label: 'Close Editor' },
+    { id: 'Main.closeAllEditors', label: 'Close All Editors' },
+    { id: 'Preferences.openSettingsUi', label: 'Settings' },
+  ]
+  const extensions = [
+    { id: 'chat2.newChat', label: 'New Chat' },
+    { id: 'chat2.showAiNativeLayout', label: 'Open Chat Layout' },
+    { id: 'custom.createCard', label: 'Create Card', paletteScope: 'board' },
+    { id: 'Editors', label: 'Editors' },
+  ]
+  const builtinHash = 'b'.repeat(64)
+  const extensionHash = 'a'.repeat(64)
+  let cachedBody: ArrayBuffer | undefined
+  CacheWorker.set({
+    invoke(method: string, _key: string, body: string) {
+      if (method === 'Cache.getCacheStorageItem') {
+        return cachedBody && { body: cachedBody, headers: { expires: new Date(Date.now() + 60_000).toUTCString() } }
+      }
+      cachedBody = new TextEncoder().encode(body).buffer
+      return { success: true }
+    },
+  } as any)
+  using mockRpc = RendererWorker.registerMockRpc({
+    'ExtensionHost.getCommands': (_assetDir: unknown, _platform: unknown, _applicationId: unknown, ifNonMatch: unknown) =>
+      ifNonMatch === extensionHash ? { hash: extensionHash, matchesCache: true } : { commands: extensions, hash: extensionHash, matchesCache: false },
+    'Layout.getAllQuickPickMenuEntries': (ifNonMatch: unknown) =>
+      ifNonMatch === builtinHash ? { hash: builtinHash, matchesCache: true } : { commands: builtin, hash: builtinHash, matchesCache: false },
+    'Preferences.get': () => true,
+  })
+
+  expect(await getCommandIdsForLayout('board')).toEqual([
+    'Preferences.openSettingsUi',
+    'ext.chat2.showAiNativeLayout',
+    'ext.custom.createCard',
+    'ext.Editors',
+  ])
+  expect(await getCommandIdsForLayout('chat')).toEqual([
+    'Preferences.openSettingsUi',
+    'ext.chat2.newChat',
+    'ext.chat2.showAiNativeLayout',
+    'ext.Editors',
+  ])
+  expect(await getCommandIdsForLayout('ide')).toEqual([
+    'Main.CloseEditor',
+    'Main.closeAllEditors',
+    'Preferences.openSettingsUi',
+    'QuickPick.changeLanguageMode',
+    'ext.chat2.newChat',
+    'ext.chat2.showAiNativeLayout',
+    'ext.Editors',
+  ])
+  expect(await getCommandIdsForLayout('board')).toEqual([
+    'Preferences.openSettingsUi',
+    'ext.chat2.showAiNativeLayout',
+    'ext.custom.createCard',
+    'ext.Editors',
+  ])
+  expect(mockRpc.invocations).toContainEqual(['Layout.getAllQuickPickMenuEntries', builtinHash])
+  expect(mockRpc.invocations).toContainEqual(['ExtensionHost.getCommands', '', 0, undefined, extensionHash])
 })

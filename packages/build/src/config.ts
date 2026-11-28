@@ -1,10 +1,9 @@
 import { join } from 'node:path'
 import { root } from './root.ts'
 
-// Main measured 558,768 bytes on Linux and Windows, and 558,840 on macOS.
-// Command shortcut labels measured 614,172 bytes on Linux and Windows.
-// Keep modest headroom above the measured feature cost with the memory gate enabled.
-export const threshold = 619_000
+// The baseline measured 615,180 bytes on Linux. Layout-scoped commands measured
+// 620,564 on Linux and 620,648 on macOS. Keep modest headroom for platform variance.
+export const threshold = 623_000
 
 export const instantiations = 8_000
 

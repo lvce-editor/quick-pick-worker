@@ -1,3 +1,4 @@
+import type { CommandPaletteLayout } from '../CommandPaletteScope/CommandPaletteScope.ts'
 import type { QuickPickState } from '../QuickPickState/QuickPickState.ts'
 import * as GetQuickPickProviderId from '../GetQuickPickProviderId/GetQuickPickProviderId.ts'
 import * as InputSource from '../InputSource/InputSource.ts'
@@ -20,11 +21,13 @@ export const create = (
   workspaceUri: string,
   assetDir: string,
   applicationId?: string,
+  commandPaletteLayout?: CommandPaletteLayout,
 ): void => {
   const providerId = GetQuickPickProviderId.getQuickPickProviderId(uri)
   const state: QuickPickState = {
     allowEmptyResult: false,
     applicationId,
+    commandPaletteLayout,
     cursorOffset: 0,
     height: 300,
     icons: [],

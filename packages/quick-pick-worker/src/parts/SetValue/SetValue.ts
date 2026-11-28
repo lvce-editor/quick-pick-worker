@@ -49,7 +49,12 @@ export const setValue = async (state: QuickPickState, newValue: string): Promise
   const newPicks =
     isStaticQuickInput(args) || subId === QuickPickEntryId.LanguageMode || reuseFilePicks
       ? state.picks
-      : await GetPicks.getPicks(subId, newValue, args, { applicationId: state.applicationId, assetDir, platform })
+      : await GetPicks.getPicks(subId, newValue, args, {
+          applicationId: state.applicationId,
+          assetDir,
+          commandPaletteLayout: state.commandPaletteLayout,
+          platform,
+        })
   const filterValue = quickInput ? '' : GetFilterValue.getFilterValue(providerId, subId, newValue)
   const items = FilterQuickPickItems.filterQuickPickItems(newPicks, filterValue, subId === QuickPickEntryId.Commands)
   const focusedIndex = items.length === 0 ? -1 : 0

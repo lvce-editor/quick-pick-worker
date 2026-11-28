@@ -1,4 +1,5 @@
 import type { List } from '@lvce-editor/list'
+import type { CommandPaletteLayout } from '../CommandPaletteScope/CommandPaletteScope.ts'
 import type { FileIconCache } from '../FileIconCache/FileIconCache.ts'
 import type { ProtoVisibleItem } from '../ProtoVisibleItem/ProtoVisibleItem.ts'
 
@@ -8,6 +9,7 @@ export interface QuickPickState extends List<any> {
   readonly args: readonly unknown[]
   readonly assetDir: string
   readonly commandKeyBindings: Readonly<Record<string, string>>
+  readonly commandPaletteLayout?: CommandPaletteLayout
   readonly cursorOffset: number
   readonly fileIconCache: FileIconCache
   readonly focused: boolean
