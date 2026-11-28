@@ -87,8 +87,9 @@ const getDefaultScope = (id: string): CommandPaletteScope => {
     return 'chat'
   }
   const commandId = id.startsWith('ext.') ? id.slice(4) : id
-  const group = commandId.slice(0, commandId.indexOf('.'))
-  return ideCommandGroups.has(group) || ideCommands.has(commandId) ? 'ide' : 'global'
+  const separator = commandId.indexOf('.')
+  const isIdeCommand = ideCommands.has(commandId) || (separator !== -1 && ideCommandGroups.has(commandId.slice(0, separator)))
+  return isIdeCommand ? 'ide' : 'global'
 }
 
 export const isVisibleInLayout = (item: { readonly id?: string; readonly paletteScope?: unknown }, layout: CommandPaletteLayout): boolean => {

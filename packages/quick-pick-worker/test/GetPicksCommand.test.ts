@@ -336,6 +336,7 @@ test('filters cached command contributions for each layout without pruning the c
     { id: 'chat2.newChat', label: 'New Chat' },
     { id: 'chat2.showAiNativeLayout', label: 'Open Chat Layout' },
     { id: 'custom.createCard', label: 'Create Card', paletteScope: 'board' },
+    { id: 'Editors', label: 'Editors' },
   ]
   const builtinHash = 'b'.repeat(64)
   const extensionHash = 'a'.repeat(64)
@@ -357,8 +358,18 @@ test('filters cached command contributions for each layout without pruning the c
     'Preferences.get': () => true,
   })
 
-  expect(await getCommandIdsForLayout('board')).toEqual(['Preferences.openSettingsUi', 'ext.chat2.showAiNativeLayout', 'ext.custom.createCard'])
-  expect(await getCommandIdsForLayout('chat')).toEqual(['Preferences.openSettingsUi', 'ext.chat2.newChat', 'ext.chat2.showAiNativeLayout'])
+  expect(await getCommandIdsForLayout('board')).toEqual([
+    'Preferences.openSettingsUi',
+    'ext.chat2.showAiNativeLayout',
+    'ext.custom.createCard',
+    'ext.Editors',
+  ])
+  expect(await getCommandIdsForLayout('chat')).toEqual([
+    'Preferences.openSettingsUi',
+    'ext.chat2.newChat',
+    'ext.chat2.showAiNativeLayout',
+    'ext.Editors',
+  ])
   expect(await getCommandIdsForLayout('ide')).toEqual([
     'Main.CloseEditor',
     'Main.closeAllEditors',
@@ -366,8 +377,14 @@ test('filters cached command contributions for each layout without pruning the c
     'QuickPick.changeLanguageMode',
     'ext.chat2.newChat',
     'ext.chat2.showAiNativeLayout',
+    'ext.Editors',
   ])
-  expect(await getCommandIdsForLayout('board')).toEqual(['Preferences.openSettingsUi', 'ext.chat2.showAiNativeLayout', 'ext.custom.createCard'])
+  expect(await getCommandIdsForLayout('board')).toEqual([
+    'Preferences.openSettingsUi',
+    'ext.chat2.showAiNativeLayout',
+    'ext.custom.createCard',
+    'ext.Editors',
+  ])
   expect(mockRpc.invocations).toContainEqual(['Layout.getAllQuickPickMenuEntries', builtinHash])
   expect(mockRpc.invocations).toContainEqual(['ExtensionHost.getCommands', '', 0, undefined, extensionHash])
 })
