@@ -1,3 +1,4 @@
+import type { CommandPaletteScope } from '../CommandPaletteScope/CommandPaletteScope.ts'
 import * as CacheWorker from '../CacheWorker/CacheWorker.ts'
 
 const cacheName = 'quick-pick-commands-v1'
@@ -7,6 +8,7 @@ export interface CachedCommand {
   readonly args?: unknown
   readonly id: string
   readonly label: string
+  readonly paletteScope?: CommandPaletteScope
 }
 
 interface CommandContribution {

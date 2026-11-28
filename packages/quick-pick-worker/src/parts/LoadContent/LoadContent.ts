@@ -59,7 +59,12 @@ const getLoadedState = async (state: QuickPickState): Promise<QuickPickState> =>
   const prefix = GetQuickPickPrefix.getQuickPickPrefix(value)
   const subId = GetQuickPickSubProviderId.getQuickPickSubProviderId(id, prefix)
   const commandKeyBindings = subId === QuickPickEntryId.Commands ? await loadCommandKeyBindings(state.applicationId) : {}
-  const newPicks = await GetPicks.getPicks(subId, value, args, { applicationId: state.applicationId, assetDir, platform })
+  const newPicks = await GetPicks.getPicks(subId, value, args, {
+    applicationId: state.applicationId,
+    assetDir,
+    commandPaletteLayout: state.commandPaletteLayout,
+    platform,
+  })
   Assert.array(newPicks)
   let colorTheme = ''
   if (subId === QuickPickEntryId.ColorTheme) {
