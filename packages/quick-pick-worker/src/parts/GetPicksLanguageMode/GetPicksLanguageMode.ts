@@ -14,12 +14,16 @@ interface LanguageModeValue {
   readonly tokenizePath: string
 }
 
+const isString = (value: unknown): value is string => {
+  return typeof value === 'string'
+}
+
 const getIconName = (language: Language): string => {
-  const fileName = language.fileNames?.find((value) => typeof value === 'string')
+  const fileName = language.fileNames?.find(isString)
   if (fileName) {
     return fileName
   }
-  const extension = language.extensions?.find((value) => typeof value === 'string')
+  const extension = language.extensions?.find(isString)
   if (!extension) {
     return ''
   }
