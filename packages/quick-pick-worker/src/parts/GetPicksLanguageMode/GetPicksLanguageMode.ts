@@ -56,8 +56,8 @@ const getUniqueLanguages = (languages: readonly any[]): readonly Language[] => {
     seen.add(language.id)
     uniqueLanguages.push(language)
   }
-  uniqueLanguages.sort((a, b) => a.id.localeCompare(b.id))
-  return uniqueLanguages
+  const sorted = uniqueLanguages.toSorted((a, b) => a.id.localeCompare(b.id))
+  return sorted
 }
 
 export const getPicks = async (_searchValue: string, _args?: any, { assetDir = '', platform = 0 } = {}): Promise<readonly ProtoVisibleItem[]> => {
