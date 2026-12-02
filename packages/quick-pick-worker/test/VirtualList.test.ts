@@ -1,13 +1,12 @@
 import { beforeEach, expect, test } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker } from '@lvce-editor/rpc-registry'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as VirtualList from '../src/parts/VirtualList/VirtualList.ts'
 
 beforeEach(() => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => '',
-    'IconTheme.getFolderIcon': () => '',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => ''),
   })
 })
 

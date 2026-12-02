@@ -16,6 +16,9 @@ export const test: Test = async ({ Command, expect, Extension, FileSystem, IconT
   await expect(firstLabel).toHaveText('scroll-00.txt')
   const textIcon = await Command.execute('IconTheme.getFileIcon', { name: 'scroll-00.txt' })
   const jsonIcon = await Command.execute('IconTheme.getFileIcon', { name: 'scroll-01.json' })
+  if (typeof textIcon !== 'string' || !textIcon.endsWith('/file.svg') || typeof jsonIcon !== 'string' || !jsonIcon.endsWith('/json.svg')) {
+    throw new Error('Expected the test theme to provide distinct text and JSON icons')
+  }
   await expect(firstIcon).toHaveAttribute('src', textIcon)
 
   await Command.execute('QuickPick.handleWheel', 0, 30)

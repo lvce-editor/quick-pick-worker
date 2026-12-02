@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, jest, test } from '@jest/globals'
-import { EditorWorker, RendererWorker } from '@lvce-editor/rpc-registry'
+import { EditorWorker, IconThemeWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as Create2 from '../src/parts/Create2/Create2.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
@@ -23,9 +23,8 @@ afterEach(() => {
 })
 
 test('loadContent returns state with loaded content', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }, { label: 'file2.txt' }]
@@ -51,9 +50,8 @@ test('loadContent returns state with loaded content', async () => {
 })
 
 test('loadContent handles builtin command only', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {
@@ -80,8 +78,9 @@ test('loadContent handles builtin command only', async () => {
 test('loadContent becomes a no-op when a newer value was typed while it was loading', async () => {
   RendererWorker.registerMockRpc({
     'GetActiveEditor.getActiveEditorId': () => 1,
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   EditorWorker.registerMockRpc({
@@ -100,9 +99,8 @@ test('loadContent becomes a no-op when a newer value was typed while it was load
 })
 
 test('loadContent handles many picks', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = Array.from({ length: 100 }, (_, i) => ({
@@ -124,9 +122,8 @@ test('loadContent handles many picks', async () => {
 })
 
 test('loadContent respects maxVisibleItems', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = Array.from({ length: 50 }, (_, i) => ({
@@ -148,9 +145,8 @@ test('loadContent respects maxVisibleItems', async () => {
 })
 
 test('loadContent handles file icon cache', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const customItems = [{ label: 'file1.txt' }, { label: 'file2.txt' }]
@@ -172,9 +168,8 @@ test('loadContent handles file icon cache', async () => {
 })
 
 test('loadContent handles different URIs', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'command1' }]
@@ -192,9 +187,8 @@ test('loadContent handles different URIs', async () => {
 })
 
 test('loadContent calculates listHeight correctly', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }, { label: 'file2.txt' }, { label: 'file3.txt' }]
@@ -215,9 +209,8 @@ test('loadContent calculates listHeight correctly', async () => {
 })
 
 test('loadContent filters items based on filter value', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }, { label: 'file2.txt' }, { label: 'other.txt' }]
@@ -235,9 +228,8 @@ test('loadContent filters items based on filter value', async () => {
 })
 
 test('loadContent preserves args', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -255,9 +247,8 @@ test('loadContent preserves args', async () => {
 })
 
 test('loadContent sets cursorOffset to value length', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -274,9 +265,8 @@ test('loadContent sets cursorOffset to value length', async () => {
 })
 
 test('loadContent sets focused to true', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -294,9 +284,8 @@ test('loadContent sets focused to true', async () => {
 })
 
 test('loadContent sets focusedIndex to 0', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -314,9 +303,8 @@ test('loadContent sets focusedIndex to 0', async () => {
 })
 
 test('loadContent sets inputSource to Script', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -334,9 +322,8 @@ test('loadContent sets inputSource to Script', async () => {
 })
 
 test('loadContent sets state to Finished', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -354,9 +341,8 @@ test('loadContent sets state to Finished', async () => {
 })
 
 test('loadContent handles picks less than maxVisibleItems', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }, { label: 'file2.txt' }]
@@ -376,9 +362,8 @@ test('loadContent handles picks less than maxVisibleItems', async () => {
 })
 
 test('loadContent handles single pick', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -398,9 +383,8 @@ test('loadContent handles single pick', async () => {
 })
 
 test('loadContent calculates finalDeltaY for long lists', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = Array.from({ length: 20 }, (_, i) => ({
@@ -422,9 +406,8 @@ test('loadContent calculates finalDeltaY for long lists', async () => {
 })
 
 test('loadContent calculates finalDeltaY for short lists', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -447,8 +430,9 @@ test('loadContent focuses the current color theme and makes it visible', async (
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorTheme': () => 'theme-15',
     'ColorTheme.getColorThemeNames': () => colorThemes,
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -472,8 +456,9 @@ test('loadContent falls back to the first color theme when the current theme is 
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorTheme': () => 'missing-theme',
     'ColorTheme.getColorThemeNames': () => ['theme-1', 'theme-2'],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -492,8 +477,9 @@ test('loadContent falls back to the first color theme when the current theme is 
 test('loadContent falls back to the first color theme when the renderer does not expose the current theme', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => ['theme-1', 'theme-2'],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -508,9 +494,8 @@ test('loadContent falls back to the first color theme when the renderer does not
 })
 
 test('loadContent preserves other state properties', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'file1.txt' }]
@@ -536,9 +521,8 @@ test('loadContent preserves other state properties', async () => {
 })
 
 test('loadContent handles Custom URI', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const customItems = [{ label: 'custom1' }]
@@ -558,9 +542,10 @@ test('loadContent handles Custom URI', async () => {
 
 test('loadContent handles Recent URI', async () => {
   RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'RecentlyOpened.getRecentlyOpened': () => ['file:///recent1'],
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {
@@ -615,9 +600,8 @@ test('loadContent initializes go to line with :', async () => {
 })
 
 test('loadContent commits state before notifying that the quick pick is visible', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -646,8 +630,9 @@ test('loadContentWithContext transfers the initial color theme scroll position',
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorTheme': () => 'theme-15',
     'ColorTheme.getColorThemeNames': () => Array.from({ length: 20 }, (_, i) => `theme-${i}`),
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),

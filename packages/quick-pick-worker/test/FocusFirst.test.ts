@@ -1,14 +1,13 @@
 import { expect, test } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker } from '@lvce-editor/rpc-registry'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { focusFirst } from '../src/parts/FocusFirst/FocusFirst.ts'
 
 test('focusFirst focuses the first item', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const items = [
@@ -27,7 +26,12 @@ test('focusFirst focuses the first item', async () => {
 
   expect(result.focusedIndex).toBe(0)
   expect(mockRpc.invocations).toEqual([
-    ['IconTheme.getFileIcon', { name: 'file1.txt' }],
-    ['IconTheme.getFileIcon', { name: 'file2.txt' }],
+    [
+      'IconTheme.getIcons',
+      [
+        { name: 'file1.txt', type: 1 },
+        { name: 'file2.txt', type: 1 },
+      ],
+    ],
   ])
 })

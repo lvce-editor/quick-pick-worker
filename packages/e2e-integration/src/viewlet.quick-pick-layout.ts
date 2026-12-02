@@ -2,12 +2,12 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.quick-pick-layout'
 
-export const test: Test = async ({ Command, expect, Locator, RecentlyOpened }) => {
+export const test: Test = async ({ expect, Locator, QuickPick, RecentlyOpened }) => {
   await RecentlyOpened.clear()
   await RecentlyOpened.add(
     'remote-ssh://one.example/this-is-a-very-long-parent-directory-name/another-very-long-parent-directory-name/this-is-a-very-long-file-name-that-does-not-fit.txt',
   )
-  await Command.execute('QuickPick.showRecent')
+  await QuickPick.showRecent()
 
   const item = Locator('.QuickPickItem').nth(0)
   const icon = item.locator('.FileIcon')

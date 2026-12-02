@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { EditorWorker, FileSearchWorker, RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker, EditorWorker, FileSearchWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as Create2 from '../src/parts/Create2/Create2.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
@@ -65,8 +65,6 @@ test('requests picks for a dynamic quick input', async () => {
 test('updates value and processes picks', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => ['newTheme', 'anotherNewTheme'],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'QuickPickProvider.provide': () => [
       {
         description: '',
@@ -88,6 +86,9 @@ test('updates value and processes picks', async () => {
       },
     ],
   })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
+  })
 
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -108,9 +109,10 @@ test('updates value and processes picks', async () => {
 test('sets focusedIndex to -1 when no items', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => [],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'QuickPickProvider.provide': () => [],
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {
@@ -130,8 +132,6 @@ test('sets focusedIndex to -1 when no items', async () => {
 test('updates fileIconCache', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => ['theme1'],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'QuickPickProvider.provide': () => [
       {
         description: '',
@@ -143,6 +143,9 @@ test('updates fileIconCache', async () => {
         uri: '/file1.txt',
       },
     ],
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {
@@ -162,8 +165,6 @@ test('updates fileIconCache', async () => {
 test('calculates finalDeltaY and listHeight', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => Array.from({ length: 10 }, (_, i) => `newTheme${i}`),
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'QuickPickProvider.provide': () =>
       Array.from({ length: 10 }, (_, i) => ({
         description: '',
@@ -174,6 +175,9 @@ test('calculates finalDeltaY and listHeight', async () => {
         matches: [],
         uri: `/file${i}.txt`,
       })),
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {
@@ -194,8 +198,6 @@ test('calculates finalDeltaY and listHeight', async () => {
 test('filters items based on filterValue', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => ['testTheme', 'otherTheme'],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'QuickPickProvider.provide': () => [
       {
         description: '',
@@ -216,6 +218,9 @@ test('filters items based on filterValue', async () => {
         uri: '/other.txt',
       },
     ],
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {
@@ -258,9 +263,11 @@ test('reuses complete file picks while narrowing the query', async () => {
     },
   } as any)
   using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
     'Preferences.get': () => false,
     'Workspace.getUri': () => '/workspace',
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
   const picks = await GetPicksFile.getPicks('')
   const state: QuickPickState = {
@@ -282,9 +289,10 @@ test('reuses complete file picks while narrowing the query', async () => {
 test('handles empty string value', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => [],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'QuickPickProvider.provide': () => [],
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {
@@ -303,8 +311,6 @@ test('handles empty string value', async () => {
 test('preserves other state properties', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => ['theme1'],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'QuickPickProvider.provide': () => [
       {
         description: '',
@@ -316,6 +322,9 @@ test('preserves other state properties', async () => {
         uri: '/file1.txt',
       },
     ],
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {
@@ -339,8 +348,6 @@ test('preserves other state properties', async () => {
 test('resets the virtual viewport when filtering shrinks the result set', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': () => ['match'],
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
     'QuickPickProvider.provide': () => [
       {
         description: '',
@@ -352,6 +359,9 @@ test('resets the virtual viewport when filtering shrinks the result set', async 
         uri: '/match',
       },
     ],
+  })
+  using _iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const state: QuickPickState = {

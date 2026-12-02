@@ -14,12 +14,16 @@ interface LanguageModeValue {
   readonly tokenizePath: string
 }
 
+const isString = (value: unknown): value is string => {
+  return typeof value === 'string'
+}
+
 const getIconName = (language: Language): string => {
-  const fileName = language.fileNames?.find((value) => typeof value === 'string')
+  const fileName = language.fileNames?.find(isString)
   if (fileName) {
     return fileName
   }
-  const extension = language.extensions?.find((value) => typeof value === 'string')
+  const extension = language.extensions?.find(isString)
   if (!extension) {
     return ''
   }
@@ -56,8 +60,8 @@ const getUniqueLanguages = (languages: readonly any[]): readonly Language[] => {
     seen.add(language.id)
     uniqueLanguages.push(language)
   }
-  uniqueLanguages.sort((a, b) => a.id.localeCompare(b.id))
-  return uniqueLanguages
+  const sorted = uniqueLanguages.toSorted((a, b) => a.id.localeCompare(b.id))
+  return sorted
 }
 
 export const getPicks = async (_searchValue: string, _args?: any, { assetDir = '', platform = 0 } = {}): Promise<readonly ProtoVisibleItem[]> => {

@@ -2,11 +2,11 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const name = 'viewlet.quick-pick-open-recent-remove'
 
-export const test: Test = async ({ Command, expect, Locator, RecentlyOpened }) => {
+export const test: Test = async ({ expect, Locator, QuickPick, RecentlyOpened }) => {
   await RecentlyOpened.clear()
   await RecentlyOpened.add('remote-ssh://one.example/test/one')
   await RecentlyOpened.add('remote-ssh://two.example/test/two')
-  await Command.execute('QuickPick.showRecent')
+  await QuickPick.showRecent()
 
   const items = Locator('.QuickPickItem')
   const firstItem = items.nth(0)

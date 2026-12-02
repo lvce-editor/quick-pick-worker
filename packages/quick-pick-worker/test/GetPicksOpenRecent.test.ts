@@ -1,5 +1,5 @@
 import { expect, test } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker, RendererWorker } from '@lvce-editor/rpc-registry'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import * as FilterQuickPickItems from '../src/parts/FilterQuickPickItems/FilterQuickPickItems.ts'
 import * as GetPicksOpenRecent from '../src/parts/GetPicksOpenRecent/GetPicksOpenRecent.ts'
@@ -167,9 +167,11 @@ test.each([
   ['remote-ssh://example.com/work/my%20project///', 'my project [SSH: example.com]', 'my project', '/work'],
 ])('getPicks displays remote roots and trailing slashes: %s', async (uri, label, iconName, description) => {
   using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `folder-icon-for-${name}`,
     'RecentlyOpened.getRecentlyOpened': () => [uri],
     'Workspace.getHomeDir': () => '',
+  })
+  using iconRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `folder-icon-for-${name}`),
   })
 
   const picks = await GetPicksOpenRecent.getPicks()
@@ -178,9 +180,6 @@ test.each([
   ])
   const { icons } = await GetQuickPickFileIcons.getQuickPickFileIcons(picks, {})
   expect(icons).toEqual([`folder-icon-for-${iconName}`])
-  expect(mockRpc.invocations).toEqual([
-    ['RecentlyOpened.getRecentlyOpened'],
-    ['Workspace.getHomeDir'],
-    ['IconTheme.getFolderIcon', { name: iconName }],
-  ])
+  expect(mockRpc.invocations).toEqual([['RecentlyOpened.getRecentlyOpened'], ['Workspace.getHomeDir']])
+  expect(iconRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: iconName, type: 2 }]]])
 })

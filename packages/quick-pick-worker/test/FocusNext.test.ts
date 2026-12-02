@@ -1,13 +1,12 @@
 import { expect, test } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker } from '@lvce-editor/rpc-registry'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { focusNext } from '../src/parts/FocusNext/FocusNext.ts'
 
 test('focusNext focuses the next item', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const items = [
@@ -30,9 +29,8 @@ test('focusNext focuses the next item', async () => {
 })
 
 test('focusNext cycles to first item when at last', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const items = [

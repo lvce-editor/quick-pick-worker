@@ -1,9 +1,9 @@
 import { join } from 'node:path'
 import { root } from './root.ts'
 
-// The baseline measured 615,180 bytes on Linux. Layout-scoped commands measured
-// 620,564 on Linux and 620,648 on macOS. Keep modest headroom for platform variance.
-export const threshold = 623_000
+// Direct icon theme RPC raised the macOS measurement from 621,424 to 623,064 bytes.
+// Keep roughly 2 KB of headroom for platform variance.
+export const threshold = 625_000
 
 export const instantiations = 8_000
 

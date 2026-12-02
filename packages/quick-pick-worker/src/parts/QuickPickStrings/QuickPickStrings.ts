@@ -9,6 +9,14 @@ export const selectColorTheme = (): string => {
   return I18NString.i18nString(UiStrings.SelectColorTheme)
 }
 
+export const selectEndOfLineSequence = (): string => {
+  return I18NString.i18nString(UiStrings.SelectEndOfLineSequence)
+}
+
+export const selectIndentation = (): string => {
+  return I18NString.i18nString(UiStrings.SelectIndentation)
+}
+
 export const selectLanguageMode = (): string => {
   return I18NString.i18nString(UiStrings.SelectLanguageMode)
 }
@@ -17,6 +25,18 @@ export const pressEnterToGoToLine = (row: number, column: number): string => {
   return I18NString.i18nString(UiStrings.PressEnterToGoToLine, {
     PH1: row,
     PH2: column,
+  })
+}
+
+export const typeALineNumberToGoTo = (lineCount: number): string => {
+  return I18NString.i18nString(UiStrings.TypeALineNumberToGoTo, {
+    PH1: lineCount,
+  })
+}
+
+export const typeACharacterPositionToGoTo = (characterCount: number): string => {
+  return I18NString.i18nString(UiStrings.TypeACharacterPositionToGoTo, {
+    PH1: characterCount,
   })
 }
 

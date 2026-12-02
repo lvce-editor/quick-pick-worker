@@ -1,13 +1,12 @@
 import { expect, test } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker } from '@lvce-editor/rpc-registry'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { setDeltaY } from '../src/parts/VirtualList/VirtualList.ts'
 
 test('setDeltaY can clear stale cache and reload visible icons', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const state: QuickPickState = {
@@ -30,5 +29,5 @@ test('setDeltaY can clear stale cache and reload visible icons', async () => {
 
   expect(result.icons).toEqual(['icon-for-file.txt'])
   expect(result.fileIconCache).toEqual({ '/file.txt': 'icon-for-file.txt' })
-  expect(mockRpc.invocations).toEqual([['IconTheme.getFileIcon', { name: 'file.txt' }]])
+  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'file.txt', type: 1 }]]])
 })
