@@ -5,6 +5,7 @@ import { initializeCacheWorker } from '../InitializeCacheWorker/InitializeCacheW
 import { initializeEditorWorker } from '../InitializeEditorWorker/InitializeEditorWorker.ts'
 import { initializeExtensionManagementWorker } from '../InitializeExtensionManagementWorker/InitializeExtensionManagementWorker.ts'
 import { initializeFileSearchWorker } from '../InitializeFileSearchWorker/InitializeFileSearchWorker.ts'
+import { initializeIconThemeWorker } from '../InitializeIconThemeWorker/InitializeIconThemeWorker.ts'
 import { registerCommands } from '../QuickPickStates/QuickPickStates.ts'
 
 export const listen = async (): Promise<void> => {
@@ -15,6 +16,7 @@ export const listen = async (): Promise<void> => {
     initializeEditorWorker(),
     initializeExtensionManagementWorker(),
     initializeFileSearchWorker(),
+    initializeIconThemeWorker(),
     initializeCacheWorker(),
   ])
 }

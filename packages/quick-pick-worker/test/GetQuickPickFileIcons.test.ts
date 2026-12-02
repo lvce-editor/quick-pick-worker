@@ -1,12 +1,11 @@
 import { test, expect } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker } from '@lvce-editor/rpc-registry'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import { getQuickPickFileIcons } from '../src/parts/GetQuickPickFileIcons/GetQuickPickFileIcons.ts'
 
 test('getQuickPickFileIcons returns icons and updates cache', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
@@ -17,14 +16,12 @@ test('getQuickPickFileIcons returns icons and updates cache', async () => {
   const { icons, newFileIconCache } = await getQuickPickFileIcons(items, fileIconCache)
   expect(icons).toEqual(['icon1', 'icon-for-file2.txt'])
   expect(newFileIconCache).toEqual({ '/file1.txt': 'icon1', '/file2.txt': 'icon-for-file2.txt' })
-  expect(mockRpc.invocations.length).toBeGreaterThan(0)
-  expect(mockRpc.invocations.some((inv) => inv[0] === 'IconTheme.getFileIcon')).toBe(true)
+  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'file2.txt', type: 1 }]]])
 })
 
 test('getQuickPickFileIcons with all icons cached', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
@@ -39,8 +36,8 @@ test('getQuickPickFileIcons with all icons cached', async () => {
 })
 
 test('getQuickPickFileIcons uses a separate icon name', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
@@ -58,5 +55,5 @@ test('getQuickPickFileIcons uses a separate icon name', async () => {
   const { icons } = await getQuickPickFileIcons(items, {})
 
   expect(icons).toEqual(['icon-for-file.ts'])
-  expect(mockRpc.invocations).toEqual([['IconTheme.getFileIcon', { name: 'file.ts' }]])
+  expect(mockRpc.invocations).toEqual([['IconTheme.getIcons', [{ name: 'file.ts', type: 1 }]]])
 })

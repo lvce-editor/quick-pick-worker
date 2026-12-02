@@ -1,12 +1,11 @@
 import { expect, test } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker } from '@lvce-editor/rpc-registry'
 import { createDefaultState } from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { focusPrevious } from '../src/parts/FocusPrevious/FocusPrevious.ts'
 
 test('focusPrevious focuses the previous item', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const items = [
@@ -28,9 +27,8 @@ test('focusPrevious focuses the previous item', async () => {
 })
 
 test('focusPrevious cycles to last item when at first', async () => {
-  RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': () => 'icon',
-    'IconTheme.getFolderIcon': () => 'icon',
+  IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly unknown[]) => requests.map(() => 'icon'),
   })
 
   const items = [

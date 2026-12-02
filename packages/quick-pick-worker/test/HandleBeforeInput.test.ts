@@ -8,8 +8,6 @@ import * as InputSource from '../src/parts/InputSource/InputSource.ts'
 test('inserts text and updates state', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), providerId: 0, value: 'hello' }
@@ -24,8 +22,6 @@ test('inserts text and updates state', async () => {
 test('replaces selected text', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), providerId: 0, value: 'hello world' }
@@ -40,8 +36,6 @@ test('replaces selected text', async () => {
 test('deletes character backward', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), providerId: 0, value: 'hello' }
@@ -56,8 +50,6 @@ test('deletes character backward', async () => {
 test('deletes character forward', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), providerId: 0, value: 'hello' }
@@ -72,8 +64,6 @@ test('deletes character forward', async () => {
 test('deletes word backward', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), providerId: 0, value: 'hello world' }
@@ -88,8 +78,6 @@ test('deletes word backward', async () => {
 test('deletes word forward', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), providerId: 0, value: 'hello world' }
@@ -104,8 +92,6 @@ test('deletes word forward', async () => {
 test('handles composition text', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), providerId: 0, value: 'hello' }
@@ -120,8 +106,6 @@ test('handles composition text', async () => {
 test('handles line break', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), providerId: 0, value: 'hello\nworld' }
@@ -136,8 +120,6 @@ test('handles line break', async () => {
 test('handles insert from paste', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = { ...CreateDefaultState.createDefaultState(), value: 'hello' }
@@ -152,8 +134,6 @@ test('handles insert from paste', async () => {
 test('preserves other state properties', async () => {
   using mockRpc = RendererWorker.registerMockRpc({
     'ColorTheme.getColorThemeNames': async () => [],
-    'IconTheme.getFileIcon': async () => 'icon',
-    'IconTheme.getFolderIcon': async () => 'icon',
   })
 
   const state = {
