@@ -9,7 +9,7 @@
       "ignoreDependencies": ["@lvce-editor/verror", "esbuild"]
     },
     "packages/e2e": {
-      "entry": ["src/**/*.ts", "scripts/*.js", "extension/src/*.js", "extension/main.ts"],
+      "entry": ["e2e.config.js", "src/**/*.ts", "scripts/*.js", "extension/src/*.js", "extension/main.ts"],
       "project": ["src/**/*.ts", "scripts/*.js", "extension/src/*.js", "extension/main.ts"]
     },
     "packages/quick-pick-worker": {
