@@ -1,5 +1,6 @@
 import type { ProtoVisibleItem } from '../ProtoVisibleItem/ProtoVisibleItem.ts'
 import { getText } from '../GetText/GetText.ts'
+import * as QuickPickStrings from '../QuickPickStrings/QuickPickStrings.ts'
 import { splitLines } from '../SplitLines/SplitLines.ts'
 
 export const getPicksGoToLineBase = async (): Promise<readonly ProtoVisibleItem[]> => {
@@ -12,7 +13,7 @@ export const getPicksGoToLineBase = async (): Promise<readonly ProtoVisibleItem[
       direntType: 0,
       fileIcon: '',
       icon: '',
-      label: `Type a line number to go to (from 1 to ${lineCount})`,
+      label: QuickPickStrings.typeALineNumberToGoTo(lineCount),
       matches: [],
       uri: '',
     },

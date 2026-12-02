@@ -20,6 +20,18 @@ export const pressEnterToGoToLine = (row: number, column: number): string => {
   })
 }
 
+export const typeALineNumberToGoTo = (lineCount: number): string => {
+  return I18NString.i18nString(UiStrings.TypeALineNumberToGoTo, {
+    PH1: lineCount,
+  })
+}
+
+export const typeACharacterPositionToGoTo = (characterCount: number): string => {
+  return I18NString.i18nString(UiStrings.TypeACharacterPositionToGoTo, {
+    PH1: characterCount,
+  })
+}
+
 export const typeNameofCommandToRun = (): string => {
   return I18NString.i18nString(UiStrings.TypeNameOfCommandToRun)
 }
