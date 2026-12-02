@@ -1,13 +1,12 @@
 import { expect, test } from '@jest/globals'
-import { RendererWorker } from '@lvce-editor/rpc-registry'
+import { IconThemeWorker } from '@lvce-editor/rpc-registry'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import { focusIndex } from '../src/parts/FocusIndex/FocusIndex.ts'
 
 test('focusIndex updates focusedIndex when index is within visible range', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
@@ -36,9 +35,8 @@ test('focusIndex updates focusedIndex when index is within visible range', async
 })
 
 test('focusIndex scrolls up when index is before minLineY', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
@@ -69,9 +67,8 @@ test('focusIndex scrolls up when index is before minLineY', async () => {
 })
 
 test('focusIndex scrolls down when index is at or after maxLineY', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
@@ -102,9 +99,8 @@ test('focusIndex scrolls down when index is at or after maxLineY', async () => {
 })
 
 test('focusIndex handles edge case when scrolling up with maxVisibleItems larger than remaining items', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
@@ -131,9 +127,8 @@ test('focusIndex handles edge case when scrolling up with maxVisibleItems larger
 })
 
 test('focusIndex handles edge case when scrolling down with maxVisibleItems larger than remaining items', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
@@ -159,9 +154,8 @@ test('focusIndex handles edge case when scrolling down with maxVisibleItems larg
 })
 
 test('focusIndex updates fileIconCache', async () => {
-  using mockRpc = RendererWorker.registerMockRpc({
-    'IconTheme.getFileIcon': ({ name }: { name: string }) => `icon-for-${name}`,
-    'IconTheme.getFolderIcon': ({ name }: { name: string }) => `icon-for-${name}`,
+  using mockRpc = IconThemeWorker.registerMockRpc({
+    'IconTheme.getIcons': (requests: readonly { name: string }[]) => requests.map(({ name }) => `icon-for-${name}`),
   })
 
   const items = [
