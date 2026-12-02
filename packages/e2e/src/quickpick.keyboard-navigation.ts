@@ -1,6 +1,6 @@
 import type { Test } from '@lvce-editor/test-with-playwright'
 
-export const name = 'viewlet.quick-pick-keyboard-navigation'
+export const name = 'quickpick.keyboard-navigation'
 
 export const skip = 1
 
