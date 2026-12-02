@@ -8,9 +8,9 @@ export const getPlaceholderValue = (providerId: number): string => {
     case QuickPickEntryId.Commands:
       return QuickPickStrings.typeNameofCommandToRun()
     case QuickPickEntryId.EndOfLine:
-      return 'Select End of Line Sequence'
+      return QuickPickStrings.selectEndOfLineSequence()
     case QuickPickEntryId.Indentation:
-      return 'Select Indentation'
+      return QuickPickStrings.selectIndentation()
     case QuickPickEntryId.LanguageMode:
       return QuickPickStrings.selectLanguageMode()
     case QuickPickEntryId.Recent:
