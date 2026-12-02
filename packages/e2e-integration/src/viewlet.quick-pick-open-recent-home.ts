@@ -8,7 +8,7 @@ export const test: Test = async ({ Command, expect, Locator, QuickPick, Recently
   await RecentlyOpened.add(`file://${homeDir}/Documents/levivilet`)
   await RecentlyOpened.add(`file://${homeDir}ish/Documents/levivilet`)
 
-  await Command.execute('QuickPick.showRecent')
+  await QuickPick.showRecent()
   await QuickPick.setValue('levivilet')
 
   const descriptions = Locator('.QuickPickItemDescription')

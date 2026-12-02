@@ -18,10 +18,14 @@ if (!testWorker) {
   throw new Error('Expected @lvce-editor/test-worker in the LVCE application lockfile')
 }
 
-Object.assign(testWorker, {
-  version: '17.31.0',
-  resolved: 'https://registry.npmjs.org/@lvce-editor/test-worker/-/test-worker-17.31.0.tgz',
-  integrity: 'sha512-EkM7YYz0tndcuCUx3K+roe6JGHqp75Ry3j38Ywmuey8QG3PBQmycLDBjDqchXJlfLJ/gdr3gUiwep7cfkEm66g==',
-})
+const ownerLock = JSON.parse(await readFile(new URL('../../package-lock.json', import.meta.url), 'utf8'))
+const workerPath = 'node_modules/@lvce-editor/test-worker'
+const lockedWorker = ownerLock.packages?.[`packages/e2e/${workerPath}`] ?? ownerLock.packages?.[workerPath]
+if (!lockedWorker?.version || !lockedWorker.resolved || !lockedWorker.integrity) {
+  throw new Error('Expected a published @lvce-editor/test-worker in the Quick Pick Worker lockfile')
+}
+
+const { version, resolved, integrity } = lockedWorker
+Object.assign(testWorker, { version, resolved, integrity })
 
 await writeFile(lockPath, `${JSON.stringify(packageLock, null, 2)}\n`)
