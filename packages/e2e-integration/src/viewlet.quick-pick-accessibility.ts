@@ -19,7 +19,7 @@ import type { Test } from '@lvce-editor/test-with-playwright'
 
 export const skip = 1
 
-export const name = 'viewlet.quick-pick-no-results'
+export const name = 'viewlet.quick-pick-accessibility'
 
 export const test: Test = async ({ expect, Locator, QuickPick }) => {
   // act
