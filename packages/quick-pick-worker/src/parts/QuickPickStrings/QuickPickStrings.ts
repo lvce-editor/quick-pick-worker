@@ -9,6 +9,14 @@ export const selectColorTheme = (): string => {
   return I18NString.i18nString(UiStrings.SelectColorTheme)
 }
 
+export const selectEndOfLineSequence = (): string => {
+  return I18NString.i18nString(UiStrings.SelectEndOfLineSequence)
+}
+
+export const selectIndentation = (): string => {
+  return I18NString.i18nString(UiStrings.SelectIndentation)
+}
+
 export const selectLanguageMode = (): string => {
   return I18NString.i18nString(UiStrings.SelectLanguageMode)
 }
