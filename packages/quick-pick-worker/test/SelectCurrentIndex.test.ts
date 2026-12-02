@@ -1,4 +1,4 @@
-import { expect, test } from '@jest/globals'
+import { expect, jest, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { ProtoVisibleItem } from '../src/parts/ProtoVisibleItem/ProtoVisibleItem.ts'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
@@ -12,7 +12,8 @@ interface CommandItem extends ProtoVisibleItem {
   readonly id: string
 }
 
-test('selectCurrentIndex returns state when pick is not found', async () => {
+test('selectCurrentIndex ignores Enter with no results without logging a warning', async () => {
+  using consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
   const items: ProtoVisibleItem[] = []
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -25,6 +26,7 @@ test('selectCurrentIndex returns state when pick is not found', async () => {
   }
   const result = await selectCurrentIndex(state)
   expect(result).toBe(state)
+  expect(consoleSpy).not.toHaveBeenCalled()
 })
 
 test('selectCurrentIndex accepts input when custom quick pick has no items', async () => {
