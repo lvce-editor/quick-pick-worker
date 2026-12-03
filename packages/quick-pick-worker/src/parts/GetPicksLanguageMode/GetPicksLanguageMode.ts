@@ -50,7 +50,7 @@ const toProtoVisibleItem = (language: Language): ProtoVisibleItem => {
   }
 }
 
-const getUniqueLanguages = (languages: readonly any[]): readonly Language[] => {
+const getUniqueLanguages = (languages: readonly (Language | null | undefined)[]): readonly Language[] => {
   const seen = new Set<string>()
   const uniqueLanguages: Language[] = []
   for (const language of languages) {
@@ -64,7 +64,9 @@ const getUniqueLanguages = (languages: readonly any[]): readonly Language[] => {
   return sorted
 }
 
-export const getPicks = async (_searchValue: string, _args?: any, { assetDir = '', platform = 0 } = {}): Promise<readonly ProtoVisibleItem[]> => {
+export const getPicks = async ({ assetDir = '', platform = 0 }: Readonly<{ assetDir?: string; platform?: number }> = {}): Promise<
+  readonly ProtoVisibleItem[]
+> => {
   const languages = await ExtensionManagementWorker.getLanguages(platform, assetDir)
   return getUniqueLanguages(languages).map(toProtoVisibleItem)
 }

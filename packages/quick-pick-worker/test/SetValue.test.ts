@@ -257,11 +257,14 @@ test('filters cached language mode picks', async () => {
 test('reuses complete file picks while narrowing the query', async () => {
   const searchInvocations: unknown[][] = []
   FileSearchWorker.set({
-    invoke(method: string, ...params: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, ...params: readonly unknown[]) {
       searchInvocations.push([method, ...params])
       return ['/workspace/a.ts', '/workspace/ab.ts', '/workspace/b.ts']
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
   using mockRpc = RendererWorker.registerMockRpc({
     'Preferences.get': () => false,
     'Workspace.getUri': () => '/workspace',

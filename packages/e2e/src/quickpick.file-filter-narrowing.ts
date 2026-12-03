@@ -10,7 +10,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, QuickPick, Works
     { content: '', uri: `${tmpDir}/ab.ts` },
     { content: '', uri: `${tmpDir}/b.ts` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await QuickPick.open()
 
   // act

@@ -92,7 +92,7 @@ const getDefaultScope = (id: string): CommandPaletteScope => {
   return isIdeCommand ? 'ide' : 'global'
 }
 
-export const isVisibleInLayout = (item: { readonly id?: string; readonly paletteScope?: unknown }, layout: CommandPaletteLayout): boolean => {
+export const isVisibleInLayout = (item: { readonly id?: unknown; readonly paletteScope?: unknown }, layout: CommandPaletteLayout): boolean => {
   const defaultScope = typeof item.id === 'string' ? getDefaultScope(item.id) : 'global'
   const scope = isCommandPaletteScope(item.paletteScope) ? item.paletteScope : defaultScope
   // The IDE also hosts the chat sidebar and Codex sessions.

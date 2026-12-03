@@ -1,6 +1,7 @@
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { CommandPaletteLayout } from '../CommandPaletteScope/CommandPaletteScope.ts'
 import type { ProtoVisibleItem } from '../ProtoVisibleItem/ProtoVisibleItem.ts'
+import type { QuickPickCommand } from '../QuickPickCommand/QuickPickCommand.ts'
 import * as CollectWarnings from '../CollectWarnings/CollectWarnings.ts'
 import { isCommandPaletteScope, isVisibleInLayout } from '../CommandPaletteScope/CommandPaletteScope.ts'
 import * as CommandQuickPickCache from '../CommandQuickPickCache/CommandQuickPickCache.ts'
@@ -13,18 +14,18 @@ const changeLanguageModePick = {
 }
 
 interface CommandProviderResponse {
-  readonly commands?: readonly unknown[]
+  readonly commands?: readonly QuickPickCommand[]
   readonly hash: string
   readonly matchesCache: boolean
 }
 
-type CommandProviderResult = readonly unknown[] | CommandProviderResponse | undefined
+type CommandProviderResult = readonly QuickPickCommand[] | CommandProviderResponse | undefined
 
 const isCommandProviderResponse = (value: unknown): value is CommandProviderResponse => {
   return !!value && typeof value === 'object' && !Array.isArray(value) && 'matchesCache' in value && 'hash' in value
 }
 
-const getBuiltinPicks = async (ifNonMatch: string | null | undefined): Promise<readonly unknown[] | CommandProviderResponse> => {
+const getBuiltinPicks = async (ifNonMatch: string | null | undefined): Promise<readonly QuickPickCommand[] | CommandProviderResponse> => {
   const result = await RendererWorker.invoke('Layout.getAllQuickPickMenuEntries', ifNonMatch)
   if (isCommandProviderResponse(result)) {
     const response = result
@@ -33,7 +34,7 @@ const getBuiltinPicks = async (ifNonMatch: string | null | undefined): Promise<r
   return Array.isArray(result) ? [...result, changeLanguageModePick] : [...(await MenuEntriesState.getAll()), changeLanguageModePick]
 }
 
-const getBuiltinFallback = async (): Promise<readonly unknown[]> => {
+const getBuiltinFallback = async (): Promise<readonly QuickPickCommand[]> => {
   const builtinPicks = await MenuEntriesState.getAll()
   return [...builtinPicks, changeLanguageModePick]
 }
@@ -41,7 +42,7 @@ const getBuiltinFallback = async (): Promise<readonly unknown[]> => {
 const getBuiltinCommands = async (
   response: CommandProviderResult,
   cached: CommandQuickPickCache.CommandQuickPickCacheEntry | undefined,
-): Promise<readonly unknown[]> => {
+): Promise<readonly QuickPickCommand[]> => {
   if (isCommandProviderResponse(response)) {
     if (response.matchesCache) {
       return cached?.builtin.commands ?? []
@@ -54,11 +55,11 @@ const getBuiltinCommands = async (
   return getBuiltinFallback()
 }
 
-const prefixIdWithExt = (item: any): any => {
+const prefixIdWithExt = (item: QuickPickCommand): QuickPickCommand => {
   return {
     ...item,
     id: `ext.${item.id}`,
-    label: item.label || item.id,
+    label: (item.label || item.id) as string,
   }
 }
 
@@ -67,7 +68,7 @@ const getExtensionPicks = async (
   platform: number,
   applicationId: string | undefined,
   ifNonMatch: string | null | undefined,
-): Promise<readonly unknown[] | CommandProviderResponse | undefined> => {
+): Promise<readonly QuickPickCommand[] | CommandProviderResponse | undefined> => {
   try {
     const extensionPicks =
       applicationId === undefined
@@ -80,7 +81,7 @@ const getExtensionPicks = async (
       if (extensionPicks.matchesCache || !extensionPicks.commands) {
         return extensionPicks
       }
-      const warnings = CollectWarnings.collectWarnings(extensionPicks.commands as readonly any[])
+      const warnings = CollectWarnings.collectWarnings(extensionPicks.commands)
       for (const warning of warnings) {
         ErrorHandling.warn(`[QuickPick] ${warning}`)
       }
@@ -101,7 +102,7 @@ const getExtensionPicks = async (
 const getExtensionCommands = (
   response: CommandProviderResult,
   cached: CommandQuickPickCache.CommandQuickPickCacheEntry | undefined,
-): readonly unknown[] => {
+): readonly QuickPickCommand[] => {
   if (isCommandProviderResponse(response)) {
     if (response.matchesCache) {
       return cached?.extensions.commands ?? []
@@ -114,7 +115,7 @@ const getExtensionCommands = (
   return cached?.extensions.commands ?? []
 }
 
-const toCachedCommands = (items: readonly any[]): readonly CommandQuickPickCache.CachedCommand[] | undefined => {
+const toCachedCommands = (items: readonly QuickPickCommand[]): readonly CommandQuickPickCache.CachedCommand[] | undefined => {
   const commands = items.map((item) => ({
     ...(item.args !== undefined && { args: item.args }),
     id: String(item.id),
@@ -131,8 +132,8 @@ const saveCommandCache = async (
   cached: CommandQuickPickCache.CommandQuickPickCacheEntry | undefined,
   builtinResponse: CommandProviderResult,
   extensionResponse: CommandProviderResult,
-  builtinPicks: readonly unknown[],
-  extensionPicks: readonly unknown[],
+  builtinPicks: readonly QuickPickCommand[],
+  extensionPicks: readonly QuickPickCommand[],
 ): Promise<void> => {
   const builtinCommands = toCachedCommands(builtinPicks)
   const extensionCommands = toCachedCommands(extensionPicks)
@@ -159,27 +160,24 @@ const getOptional = async <T>(callback: () => Promise<T>): Promise<T | undefined
   }
 }
 
-const toProtoVisibleItem = (item: any): ProtoVisibleItem => {
+const toProtoVisibleItem = (item: QuickPickCommand): ProtoVisibleItem => {
   const pick: ProtoVisibleItem = {
-    // @ts-ignore
-    args: item.args,
+    args: item.args as readonly unknown[] | undefined,
     description: '',
     direntType: 0,
     fileIcon: '',
     icon: '',
-    // @ts-ignore
     id: item.id,
     label: item.label,
     matches: [],
     uri: '',
   }
-  // @ts-ignore
   return pick
 }
 
 export const getPicks = async (
   value: string,
-  args: any,
+  args: readonly unknown[],
   {
     applicationId,
     assetDir = '',
@@ -205,6 +203,6 @@ export const getPicks = async (
     await saveCommandCache(applicationId, assetDir, platform, cached, builtinResponse, extensionResponse, builtinPicks, extensionPicks)
   }
   const allPicks = [...builtinPicks, ...extensionPicks]
-  const converted = allPicks.filter((item: any) => isVisibleInLayout(item, commandPaletteLayout)).map(toProtoVisibleItem)
+  const converted = allPicks.filter((item: QuickPickCommand) => isVisibleInLayout(item, commandPaletteLayout)).map(toProtoVisibleItem)
   return value === '>' ? converted.toSorted((a, b) => a.label.localeCompare(b.label)) : converted
 }

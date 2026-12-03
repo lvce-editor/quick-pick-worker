@@ -14,11 +14,14 @@ test('reads a valid unexpired cache entry', async () => {
   const entry = { hash: 'a'.repeat(64), results: ['a.ts', 'b.ts'] }
   const invocations: unknown[][] = []
   CacheWorker.set({
-    invoke(method: string, ...args: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, ...args: readonly unknown[]) {
       invocations.push([method, ...args])
       return createCacheResponse(JSON.stringify(entry))
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   await expect(QuickPickCache.get('/workspace')).resolves.toEqual(entry)
   expect(invocations[0][0]).toBe('Cache.getCacheStorageItem')
@@ -28,11 +31,14 @@ test('reads a valid unexpired cache entry', async () => {
 test('builds readable cache paths for remote workspaces and safely encodes path segments', async () => {
   const requests: string[] = []
   CacheWorker.set({
-    invoke(_method: string, request: string) {
+    dispose: async (): Promise<void> => {},
+    async invoke(_method: string, request: string) {
       requests.push(request)
       return null
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   await QuickPickCache.get('remote-ssh://89.167.102.168/home/simon/Documents/levivilet/backend-2')
   await QuickPickCache.get('vscode-remote://ssh-remote+host/home/a folder?x#y')
@@ -50,11 +56,14 @@ test('builds readable cache paths for remote workspaces and safely encodes path 
 test('uses the same key when reading and writing a remote workspace', async () => {
   const requests: string[] = []
   CacheWorker.set({
-    invoke(method: string, request: string) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, request: string) {
       requests.push(`${method}:${request}`)
       return method === 'Cache.getCacheStorageItem' ? null : { success: true }
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   const workspace = 'remote-ssh://89.167.102.168/home/simon/Documents/levivilet/backend-2'
   await QuickPickCache.get(workspace)
@@ -65,14 +74,17 @@ test('uses the same key when reading and writing a remote workspace', async () =
 
 test('ignores expired and malformed cache entries', async () => {
   CacheWorker.set({
-    invoke(_method: string, ...args: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(_method: string, ...args: readonly unknown[]) {
       const request = String(args[0])
       if (request.includes('expired')) {
         return createCacheResponse(JSON.stringify({ hash: 'a'.repeat(64), results: [] }), new Date(Date.now() - 1000).toUTCString())
       }
       return createCacheResponse('{')
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   await expect(QuickPickCache.get('/expired')).resolves.toBeUndefined()
   await expect(QuickPickCache.get('/malformed')).resolves.toBeUndefined()
@@ -81,11 +93,14 @@ test('ignores expired and malformed cache entries', async () => {
 test('writes entries with a 90 day expiry header', async () => {
   let invocation: unknown[] = []
   CacheWorker.set({
-    invoke(...args: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(...args: readonly unknown[]) {
       invocation = [...args]
       return { success: true }
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   const before = Date.now()
   const entry = { hash: 'b'.repeat(64), results: ['a.ts'] }
@@ -103,11 +118,14 @@ test('writes entries with a 90 day expiry header', async () => {
 test('sets content length to the UTF-8 byte size for non-ASCII cache entries', async () => {
   let invocation: unknown[] = []
   CacheWorker.set({
-    invoke(...args: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(...args: readonly unknown[]) {
       invocation = [...args]
       return { success: true }
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   const entry = { hash: 'c'.repeat(64), results: ['/workspace/文件.ts', '/workspace/🙂.ts'] }
   await QuickPickCache.set('/workspace', entry)
