@@ -1,6 +1,7 @@
 import { expect, test } from '@jest/globals'
 import type { ProtoVisibleItem } from '../src/parts/ProtoVisibleItem/ProtoVisibleItem.ts'
 import * as FilterQuickPickItems from '../src/parts/FilterQuickPickItems/FilterQuickPickItems.ts'
+import * as QuickPickEntryId from '../src/parts/QuickPickEntryId/QuickPickEntryId.ts'
 
 test('returns all items when value is empty', () => {
   const items: readonly ProtoVisibleItem[] = [
@@ -68,7 +69,7 @@ const createItems = (labels: readonly string[]): readonly ProtoVisibleItem[] => 
 
 test.each(['ssh', 'SSH', 'sSh'])('ranks exact and contiguous command matches above scattered matches for %s', (value) => {
   const items = createItems(['Focus: Search', 'Developer: Crash Shared Process', 'Remote SSH: Connect', 'SSH: Connect', 'ssh', 'No match'])
-  const result = FilterQuickPickItems.filterQuickPickItems(items, value, true)
+  const result = FilterQuickPickItems.filterQuickPickItems(items, value, QuickPickEntryId.Commands)
   expect(result.map((item) => item.label)).toEqual(['ssh', 'SSH: Connect', 'Remote SSH: Connect', 'Developer: Crash Shared Process', 'Focus: Search'])
   expect(result.find((item) => item.label === 'SSH: Connect')?.matches.slice(1)).toEqual([0, 3])
   expect(items.every((item) => item.matches.length === 0)).toBe(true)
@@ -81,7 +82,7 @@ test('ranks successive word-start matches above scattered matches', () => {
     'Set Pull Requests GitHub Mock List Response',
     'Preferences: Open Settings Ui',
   ])
-  const result = FilterQuickPickItems.filterQuickPickItems(items, 'settui', true)
+  const result = FilterQuickPickItems.filterQuickPickItems(items, 'settui', QuickPickEntryId.Commands)
   expect(result.map((item) => item.label)).toEqual([
     'Preferences: Open Settings Ui',
     'Set Pull Requests GitHub Mock List Data',
@@ -93,7 +94,7 @@ test('ranks successive word-start matches above scattered matches', () => {
 
 test('preserves provider order for an empty command query', () => {
   const items = createItems(['Focus: Search', 'SSH: Connect'])
-  expect(FilterQuickPickItems.filterQuickPickItems(items, '', true)).toBe(items)
+  expect(FilterQuickPickItems.filterQuickPickItems(items, '', QuickPickEntryId.Commands)).toBe(items)
 })
 
 test('preserves provider order for other pickers', () => {
@@ -103,5 +104,25 @@ test('preserves provider order for other pickers', () => {
 
 test('preserves command order when match ranks and fuzzy scores tie', () => {
   const items = createItems(['Layout: Toggle Side Bar', 'Layout: Toggle Panel'])
-  expect(FilterQuickPickItems.filterQuickPickItems(items, 'layout', true).map((item) => item.label)).toEqual(items.map((item) => item.label))
+  expect(FilterQuickPickItems.filterQuickPickItems(items, 'layout', QuickPickEntryId.Commands).map((item) => item.label)).toEqual(
+    items.map((item) => item.label),
+  )
+})
+
+test('finds files by folder and keeps filename matches first', () => {
+  const [install, direct] = createItems(['install.sh', 'opencode.ts'])
+  const nested = { ...install, description: 'tools/editor.opencode' }
+  const result = FilterQuickPickItems.filterQuickPickItems([nested, direct], 'OPENCODE', QuickPickEntryId.File)
+  expect(result.map((item) => item.label)).toEqual(['opencode.ts', 'install.sh'])
+  expect(result[1].matches).toEqual([])
+})
+
+test('matches terms in the folder and filename and highlights only the filename term', () => {
+  const [install, readme] = createItems(['install.sh', 'README.md'])
+  const nested = { ...install, description: 'tools/editor.opencode' }
+  const items = [install, nested, { ...readme, description: nested.description }]
+  const result = FilterQuickPickItems.filterQuickPickItems(items, 'tools  OPEN install', QuickPickEntryId.File)
+  expect(result.map((item) => item.description)).toEqual([nested.description])
+  expect(result[0].matches.slice(1)).toEqual([0, 7])
+  expect(FilterQuickPickItems.filterQuickPickItems(items, 'open install')).toEqual([])
 })

@@ -56,7 +56,7 @@ export const setValue = async (state: QuickPickState, newValue: string): Promise
           platform,
         })
   const filterValue = quickInput ? '' : GetFilterValue.getFilterValue(providerId, subId, newValue)
-  const items = FilterQuickPickItems.filterQuickPickItems(newPicks, filterValue, subId === QuickPickEntryId.Commands)
+  const items = FilterQuickPickItems.filterQuickPickItems(newPicks, filterValue, subId)
   const focusedIndex = items.length === 0 ? -1 : 0
   const minLineY = 0
   const maxLineY = Math.min(maxVisibleItems, items.length)
