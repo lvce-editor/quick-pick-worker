@@ -16,7 +16,7 @@ export const create = (
   width: number,
   height: number,
   platform: number,
-  args: any,
+  args: readonly unknown[],
   _renderAllItems: boolean,
   workspaceUri: string,
   assetDir: string,
@@ -27,6 +27,7 @@ export const create = (
   const state: QuickPickState = {
     allowEmptyResult: false,
     applicationId,
+    commandKeyBindings: {},
     commandPaletteLayout,
     cursorOffset: 0,
     height: 300,

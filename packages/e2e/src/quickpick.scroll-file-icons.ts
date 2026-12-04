@@ -7,7 +7,7 @@ export const test: Test = async ({ Command, expect, Extension, FileSystem, IconT
   const tmpDir = await FileSystem.getTmpDir()
   const files = Array.from({ length: 25 }, (_, index) => `scroll-${String(index).padStart(2, '0')}.${index % 2 ? 'json' : 'txt'}`)
   await FileSystem.setFiles(files.map((file) => ({ content: '', uri: `${tmpDir}/${file}` })))
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await IconTheme.setIconTheme('test-scroll-icons')
   await Command.execute('KeyBindings.handleKeyBinding', (1 << 11) | 44)
   await QuickPick.setValue('scroll-')
@@ -16,7 +16,7 @@ export const test: Test = async ({ Command, expect, Extension, FileSystem, IconT
   await expect(firstLabel).toHaveText('scroll-00.txt')
   const textIcon = await Command.execute('IconTheme.getFileIcon', { name: 'scroll-00.txt' })
   const jsonIcon = await Command.execute('IconTheme.getFileIcon', { name: 'scroll-01.json' })
-  if (typeof textIcon !== 'string' || !textIcon.endsWith('/file.svg') || typeof jsonIcon !== 'string' || !jsonIcon.endsWith('/json.svg')) {
+  if (typeof textIcon !== 'string' || typeof jsonIcon !== 'string' || !textIcon.endsWith('/file.svg') || !jsonIcon.endsWith('/json.svg')) {
     throw new Error('Expected the test theme to provide distinct text and JSON icons')
   }
   await expect(firstIcon).toHaveAttribute('src', textIcon)

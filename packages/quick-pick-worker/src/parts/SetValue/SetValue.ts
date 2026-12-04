@@ -1,4 +1,5 @@
 import type { AsyncCommandContext } from '@lvce-editor/viewlet-registry'
+import type { CustomQuickPickOptions } from '../CustomQuickPickOptions/CustomQuickPickOptions.ts'
 import type { QuickPickState } from '../QuickPickState/QuickPickState.ts'
 import * as CanReuseFilePicks from '../CanReuseFilePicks/CanReuseFilePicks.ts'
 import * as FilterQuickPickItems from '../FilterQuickPickItems/FilterQuickPickItems.ts'
@@ -22,12 +23,12 @@ const isSamePicker = (state: QuickPickState, latestState: QuickPickState): boole
 }
 
 const isQuickInput = (args: readonly unknown[]): boolean => {
-  const options = args.at(-1) as any
+  const options = args.at(-1) as CustomQuickPickOptions | undefined
   return options?.mode === 'quickInput'
 }
 
 const isStaticQuickInput = (args: readonly unknown[]): boolean => {
-  const options = args.at(-1) as any
+  const options = args.at(-1) as CustomQuickPickOptions | undefined
   return options?.mode === 'quickInput' && options.quickInputId === undefined
 }
 
@@ -43,11 +44,11 @@ export const setValue = async (state: QuickPickState, newValue: string): Promise
   const subId = GetQuickPickSubProviderId.getQuickPickSubProviderId(providerId, prefix)
   const previousSubId = GetQuickPickSubProviderId.getQuickPickSubProviderId(providerId, GetQuickPickPrefix.getQuickPickPrefix(value))
   const commandKeyBindings =
-    subId === QuickPickEntryId.Commands && previousSubId !== subId ? await loadCommandKeyBindings(state.applicationId) : state.commandKeyBindings
+    previousSubId !== subId && subId === QuickPickEntryId.Commands ? await loadCommandKeyBindings(state.applicationId) : state.commandKeyBindings
   const quickInput = isQuickInput(args)
   const reuseFilePicks = !state.initial && CanReuseFilePicks.canReuseFilePicks(providerId, value, newValue, state.picks.length)
   const newPicks =
-    isStaticQuickInput(args) || subId === QuickPickEntryId.LanguageMode || reuseFilePicks
+    reuseFilePicks || subId === QuickPickEntryId.LanguageMode || isStaticQuickInput(args)
       ? state.picks
       : await GetPicks.getPicks(subId, newValue, args, {
           applicationId: state.applicationId,

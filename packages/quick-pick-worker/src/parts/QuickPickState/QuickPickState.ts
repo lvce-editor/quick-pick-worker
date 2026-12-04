@@ -3,7 +3,7 @@ import type { CommandPaletteLayout } from '../CommandPaletteScope/CommandPalette
 import type { FileIconCache } from '../FileIconCache/FileIconCache.ts'
 import type { ProtoVisibleItem } from '../ProtoVisibleItem/ProtoVisibleItem.ts'
 
-export interface QuickPickState extends List<any> {
+export interface QuickPickState extends Omit<List<ProtoVisibleItem>, 'handleOffset' | 'scrollBarY' | 'x' | 'y'> {
   readonly allowEmptyResult: boolean
   readonly applicationId?: string
   readonly args: readonly unknown[]
@@ -27,7 +27,7 @@ export interface QuickPickState extends List<any> {
   readonly placeholder: string
   readonly platform: number
   readonly providerId: number
-  readonly recentPickIds: Map<any, any>
+  readonly recentPickIds: Readonly<Record<string, unknown>>
   readonly recentPicks: readonly unknown[]
   readonly scrollBarActive: boolean
   readonly scrollBarHeight: number

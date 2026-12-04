@@ -16,14 +16,17 @@ const entry: CommandQuickPickCache.CommandQuickPickCacheEntry = {
 test('reads versioned cached command contributions for the same context', async () => {
   const urls: string[] = []
   CacheWorker.set({
-    invoke(method: string, url: string) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, url: string) {
       if (method === 'Cache.getCacheStorageItem') {
         urls.push(url)
         return createResponse(entry)
       }
       return { success: true }
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   await expect(CommandQuickPickCache.get('app-a', '/static', 1)).resolves.toEqual(entry)
   await expect(CommandQuickPickCache.get('app-b', '/static', 1)).resolves.toEqual(entry)
@@ -34,7 +37,8 @@ test('reads versioned cached command contributions for the same context', async 
 
 test('ignores expired, malformed and unsupported command cache entries', async () => {
   CacheWorker.set({
-    invoke(_method: string, url: string) {
+    dispose: async (): Promise<void> => {},
+    async invoke(_method: string, url: string) {
       if (url.includes(encodeURIComponent('expired'))) {
         return { ...createResponse(entry), headers: { expires: new Date(Date.now() - 60_000).toUTCString() } }
       }
@@ -43,7 +47,9 @@ test('ignores expired, malformed and unsupported command cache entries', async (
       }
       return createResponse({ ...entry, version: 2 })
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   await expect(CommandQuickPickCache.get('expired', '/static', 1)).resolves.toBeUndefined()
   await expect(CommandQuickPickCache.get('malformed', '/static', 1)).resolves.toBeUndefined()
@@ -52,10 +58,13 @@ test('ignores expired, malformed and unsupported command cache entries', async (
 
 test('cache storage failures do not escape command cache reads or writes', async () => {
   CacheWorker.set({
-    invoke() {
+    dispose: async (): Promise<void> => {},
+    async invoke() {
       throw new Error('cache storage unavailable')
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
 
   await expect(CommandQuickPickCache.get(undefined, '/static', 1)).resolves.toBeUndefined()
   await expect(CommandQuickPickCache.set(undefined, '/static', 1, entry)).resolves.toBeUndefined()

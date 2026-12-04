@@ -23,12 +23,23 @@ export const getKeyLabel = (key: unknown): string => {
   ].join('+')
 }
 
-const loadUserKeyBindings = async (invoke: (method: string, ...args: readonly unknown[]) => Promise<any>): Promise<readonly any[]> => {
+interface LoadedKeyBinding {
+  readonly args?: readonly unknown[]
+  readonly command?: string
+  readonly key?: string | number
+  readonly source?: string
+}
+
+type Invoke = <Result>(method: string, ...args: readonly unknown[]) => Promise<Result>
+
+const loadUserKeyBindings = async (invoke: Invoke): Promise<readonly LoadedKeyBinding[]> => {
   try {
-    const content = await invoke('FileSystem.readFile', 'app://keybindings.json')
+    const content = await invoke<string>('FileSystem.readFile', 'app://keybindings.json')
     const parsed = JSON.parse(content)
     return Array.isArray(parsed)
-      ? parsed.filter((entry) => entry && (entry.source === 'User' || (typeof entry.key === 'string' && !entry.source)))
+      ? (parsed as readonly LoadedKeyBinding[]).filter(
+          (entry) => entry && (entry.source === 'User' || (typeof entry.key === 'string' && !entry.source)),
+        )
       : []
   } catch {
     return []
@@ -36,7 +47,7 @@ const loadUserKeyBindings = async (invoke: (method: string, ...args: readonly un
 }
 
 export const loadCommandKeyBindings = async (applicationId?: string): Promise<Readonly<Record<string, string>>> => {
-  const invoke = (method: string, ...args: readonly unknown[]): Promise<any> =>
+  const invoke: Invoke = (method, ...args) =>
     applicationId === undefined
       ? RendererWorker.invoke(method, ...args)
       : RendererWorker.invoke('Application.execute', applicationId, method, ...args)
@@ -44,7 +55,7 @@ export const loadCommandKeyBindings = async (applicationId?: string): Promise<Re
     if ((await invoke('Preferences.get', 'quickPick.showKeyBindings')) !== true) {
       return {}
     }
-    const defaults = await invoke('KeyBindingsInitial.getKeyBindings')
+    const defaults = await invoke<readonly LoadedKeyBinding[]>('KeyBindingsInitial.getKeyBindings')
     const user = await loadUserKeyBindings(invoke)
     const bindings: Record<string, string> = Object.create(null)
     for (const entry of [...user, ...defaults]) {

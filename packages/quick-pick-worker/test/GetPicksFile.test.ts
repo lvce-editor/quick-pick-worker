@@ -4,14 +4,19 @@ import * as CacheWorker from '../src/parts/CacheWorker/CacheWorker.ts'
 import * as DirentType from '../src/parts/DirentType/DirentType.ts'
 import * as GetPicksFile from '../src/parts/GetPicksFile/GetPicksFile.ts'
 
-const createMockFileSearchWorker = (response: readonly string[]): { invocations: any[] } => {
-  const invocations: any[] = []
+const createMockFileSearchWorker = (
+  response: readonly string[] | Readonly<{ hash: string; matchesCache: boolean; results: readonly string[] }>,
+): { invocations: unknown[] } => {
+  const invocations: unknown[] = []
   FileSearchWorker.set({
-    invoke(method: string, ...params: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, ...params: readonly unknown[]) {
       invocations.push([method, ...params])
       return response
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
   return {
     invocations,
   }
@@ -111,7 +116,8 @@ test('uses cached file picks only after the search confirms the matching hash', 
   const cachedEntry = { hash: 'a'.repeat(64), results: ['/workspace/cached.ts'] }
   const stored: unknown[] = []
   CacheWorker.set({
-    invoke(method: string, ...args: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, ...args: readonly unknown[]) {
       if (method === 'Cache.getCacheStorageItem') {
         return {
           body: new TextEncoder().encode(JSON.stringify(cachedEntry)).buffer,
@@ -121,8 +127,10 @@ test('uses cached file picks only after the search confirms the matching hash', 
       stored.push([method, ...args])
       return { success: true }
     },
-  } as any)
-  const mockFileSearchWorker = createMockFileSearchWorker({ hash: cachedEntry.hash, matchesCache: true, results: [] } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
+  const mockFileSearchWorker = createMockFileSearchWorker({ hash: cachedEntry.hash, matchesCache: true, results: [] })
   using mockRpc = RendererWorker.registerMockRpc({
     'Preferences.get': () => true,
     'Workspace.getUri': () => '/workspace',
@@ -139,15 +147,18 @@ test('uses cached file picks only after the search confirms the matching hash', 
 test('replaces cached file picks after a nonmatching search', async () => {
   const stored: unknown[][] = []
   CacheWorker.set({
-    invoke(method: string, ...args: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, ...args: readonly unknown[]) {
       if (method === 'Cache.getCacheStorageItem') {
         return null
       }
       stored.push([method, ...args])
       return { success: true }
     },
-  } as any)
-  const mockFileSearchWorker = createMockFileSearchWorker({ hash: 'b'.repeat(64), matchesCache: false, results: ['/workspace/new.ts'] } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
+  const mockFileSearchWorker = createMockFileSearchWorker({ hash: 'b'.repeat(64), matchesCache: false, results: ['/workspace/new.ts'] })
   using mockRpc = RendererWorker.registerMockRpc({
     'Preferences.get': () => true,
     'Workspace.getUri': () => '/workspace',
@@ -165,11 +176,14 @@ test('replaces cached file picks after a nonmatching search', async () => {
 test('bypasses cache reads and writes when quick-pick caching is disabled', async () => {
   const cacheInvocations: unknown[][] = []
   CacheWorker.set({
-    invoke(method: string, ...args: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, ...args: readonly unknown[]) {
       cacheInvocations.push([method, ...args])
       return null
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
   const mockFileSearchWorker = createMockFileSearchWorker(['/workspace/fresh.ts'])
   using mockRpc = RendererWorker.registerMockRpc({
     'Preferences.get': () => false,
@@ -343,11 +357,14 @@ test('file search preserves query and fragment when resolving a relative URI wor
 test('failed file search leaves an empty picker, reports a notification and can retry', async () => {
   let fail = true
   FileSearchWorker.set({
-    invoke() {
+    dispose: async (): Promise<void> => {},
+    async invoke() {
       if (fail) throw new Error('Search connection closed')
       return ['hello.txt']
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
   using rpc = RendererWorker.registerMockRpc({
     'Notification.create': () => {},
     'Preferences.get': () => false,

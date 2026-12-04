@@ -7,7 +7,7 @@ const encodePathSegment = (segment: string): string =>
     .replaceAll(/%25([\da-f]{2})/gi, '%$1')
 
 const cacheUrl = (workspace: string): string => {
-  const uriMatch = workspace.match(/^([a-z][\da-z+.-]*):\/\/([^/]*)(\/.*)?$/i)
+  const uriMatch = /^([a-z][\da-z+.-]*):\/\/([^/]*)(\/.*)?$/i.exec(workspace)
   if (uriMatch) {
     const [, scheme, authority, uriPath = ''] = uriMatch
     const path = [scheme.toLowerCase(), encodePathSegment(authority), ...uriPath.split('/').filter(Boolean).map(encodePathSegment)]

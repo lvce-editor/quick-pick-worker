@@ -17,6 +17,7 @@
 
 export const name = 'quickpick.accessibility'
 
+// Requires the renderer integration for the Quick Pick actions in this scenario.
 export const skip = 1
 
 export const test = async ({ expect, Locator, QuickPick }): Promise<void> => {

@@ -7,11 +7,6 @@ import { state as customQuickPickState } from '../src/parts/QuickPickEntriesCust
 import * as QuickPickEntryId from '../src/parts/QuickPickEntryId/QuickPickEntryId.ts'
 import { selectCurrentIndex } from '../src/parts/SelectCurrentIndex/SelectCurrentIndex.ts'
 
-interface CommandItem extends ProtoVisibleItem {
-  readonly args?: readonly unknown[]
-  readonly id: string
-}
-
 test('selectCurrentIndex ignores Enter with no results without logging a warning', async () => {
   using consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {})
   const items: ProtoVisibleItem[] = []
@@ -71,7 +66,7 @@ test('selectCurrentIndex closes the command palette without awaiting the extensi
       label: 'Test Extension Command',
       matches: [],
       uri: '',
-    } as CommandItem,
+    },
   ]
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -114,7 +109,7 @@ test('selectCurrentIndex calls selectIndex with focusedIndex', async () => {
       label: 'test',
       matches: [],
       uri: '',
-    } as CommandItem,
+    },
   ]
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -153,7 +148,7 @@ test('selectCurrentIndex uses focusedIndex correctly with minLineY', async () =>
       label: 'first',
       matches: [],
       uri: '',
-    } as CommandItem,
+    },
     {
       description: '',
       direntType: 1,
@@ -163,7 +158,7 @@ test('selectCurrentIndex uses focusedIndex correctly with minLineY', async () =>
       label: 'second',
       matches: [],
       uri: '',
-    } as CommandItem,
+    },
     {
       description: '',
       direntType: 1,
@@ -173,7 +168,7 @@ test('selectCurrentIndex uses focusedIndex correctly with minLineY', async () =>
       label: 'third',
       matches: [],
       uri: '',
-    } as CommandItem,
+    },
     {
       description: '',
       direntType: 1,
@@ -183,7 +178,7 @@ test('selectCurrentIndex uses focusedIndex correctly with minLineY', async () =>
       label: 'fourth',
       matches: [],
       uri: '',
-    } as CommandItem,
+    },
   ]
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),
@@ -217,7 +212,7 @@ test('selectCurrentIndex handles different focusedIndex values', async () => {
       label: 'first',
       matches: [],
       uri: '',
-    } as CommandItem,
+    },
     {
       description: '',
       direntType: 1,
@@ -227,7 +222,7 @@ test('selectCurrentIndex handles different focusedIndex values', async () => {
       label: 'second',
       matches: [],
       uri: '',
-    } as CommandItem,
+    },
   ]
   const state: QuickPickState = {
     ...CreateDefaultState.createDefaultState(),

@@ -13,7 +13,7 @@ export const test: Test = async ({ Command, expect, FileSystem, Locator, QuickPi
     await Settings.update({ 'quickPick.showKeyBindings': true })
     await FileSystem.writeFile('app://keybindings.json', JSON.stringify([{ command: 'Preferences.openKeyBindingsJson', key: 'Ctrl+Shift+Y' }]))
     const keyBinding = Locator('.QuickPickKeyBinding')
-    const firstKeyBinding = keyBinding.first()
+    const firstKeyBinding = keyBinding.nth(0)
     await QuickPick.open()
     await QuickPick.setValue('>')
     await expect(firstKeyBinding).toBeVisible()

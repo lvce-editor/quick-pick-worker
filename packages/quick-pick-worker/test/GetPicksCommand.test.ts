@@ -232,7 +232,8 @@ test('reuses cached contributions when both providers confirm their hashes', asy
     version: 1,
   }
   CacheWorker.set({
-    invoke(method: string) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string) {
       if (method === 'Cache.getCacheStorageItem') {
         return {
           body: new TextEncoder().encode(JSON.stringify(entry)).buffer,
@@ -241,7 +242,9 @@ test('reuses cached contributions when both providers confirm their hashes', asy
       }
       return { success: true }
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
   using mockRpc = RendererWorker.registerMockRpc({
     'Application.execute': (_applicationId: unknown, method: unknown, _assetDir: unknown, _platform: unknown, ifNonMatch: unknown) =>
       method === 'ExtensionHost.getCommands' ? { hash: ifNonMatch, matchesCache: true } : undefined,
@@ -265,7 +268,8 @@ test('refreshes changed contributions after providers reject cached hashes', asy
   }
   const writes: unknown[] = []
   CacheWorker.set({
-    invoke(method: string, ...args: readonly unknown[]) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, ...args: readonly unknown[]) {
       if (method === 'Cache.getCacheStorageItem') {
         return {
           body: new TextEncoder().encode(JSON.stringify(previousEntry)).buffer,
@@ -275,7 +279,9 @@ test('refreshes changed contributions after providers reject cached hashes', asy
       writes.push(JSON.parse(String(args[1])))
       return { success: true }
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
   using mockRpc = RendererWorker.registerMockRpc({
     'ExtensionHost.getCommands': (_assetDir: unknown, _platform: unknown, _applicationId: unknown, ifNonMatch: unknown) => ({
       commands: [{ id: 'new.extension', label: 'New Extension' }],
@@ -305,10 +311,13 @@ test('refreshes changed contributions after providers reject cached hashes', asy
 
 test('keeps command selection usable when cache storage is unavailable', async () => {
   CacheWorker.set({
-    invoke() {
+    dispose: async (): Promise<void> => {},
+    async invoke() {
       throw new Error('cache storage unavailable')
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
   using mockRpc = RendererWorker.registerMockRpc({
     'ExtensionHost.getCommands': () => [{ id: 'available.extension', label: 'Available Extension' }],
     'Layout.getAllQuickPickMenuEntries': () => [{ id: 'available.builtin', label: 'Available Builtin' }],
@@ -342,14 +351,17 @@ test('filters cached command contributions for each layout without pruning the c
   const extensionHash = 'a'.repeat(64)
   let cachedBody: ArrayBuffer | undefined
   CacheWorker.set({
-    invoke(method: string, _key: string, body: string) {
+    dispose: async (): Promise<void> => {},
+    async invoke(method: string, _key: string, body: string) {
       if (method === 'Cache.getCacheStorageItem') {
         return cachedBody && { body: cachedBody, headers: { expires: new Date(Date.now() + 60_000).toUTCString() } }
       }
       cachedBody = new TextEncoder().encode(body).buffer
       return { success: true }
     },
-  } as any)
+    invokeAndTransfer: async (): Promise<void> => {},
+    send: (): void => {},
+  })
   using mockRpc = RendererWorker.registerMockRpc({
     'ExtensionHost.getCommands': (_assetDir: unknown, _platform: unknown, _applicationId: unknown, ifNonMatch: unknown) =>
       ifNonMatch === extensionHash ? { hash: extensionHash, matchesCache: true } : { commands: extensions, hash: extensionHash, matchesCache: false },
