@@ -74,9 +74,7 @@ const getLoadedState = async (state: QuickPickState): Promise<QuickPickState> =>
     }
   }
   const filterValue = GetFilterValue.getFilterValue(id, subId, value)
-  const items = IsTextInput.isTextInput(args)
-    ? newPicks
-    : FilterQuickPickItems.filterQuickPickItems(newPicks, filterValue, subId === QuickPickEntryId.Commands)
+  const items = IsTextInput.isTextInput(args) ? newPicks : FilterQuickPickItems.filterQuickPickItems(newPicks, filterValue, subId)
   const focusedIndex =
     subId === QuickPickEntryId.ColorTheme
       ? Math.max(
