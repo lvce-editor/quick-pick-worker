@@ -187,7 +187,7 @@ export const getPicks = async (
 ): Promise<readonly ProtoVisibleItem[]> => {
   let cacheEnabled = false
   try {
-    cacheEnabled = (await RendererWorker.invoke('Preferences.get', 'quickPick.cache')) !== false
+    cacheEnabled = (await RendererWorker.getPreference('quickPick.cache')) !== false
   } catch {
     // If preferences are unavailable, preserve the existing uncached command behavior.
   }
