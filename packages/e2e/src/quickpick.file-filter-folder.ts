@@ -9,7 +9,7 @@ export const test: Test = async ({ expect, FileSystem, Locator, QuickPick, Works
     { content: '', uri: `${tmpDir}/editor.opencode/README.md` },
     { content: '', uri: `${tmpDir}/editor.other/install.sh` },
   ])
-  await Workspace.setPath(tmpDir)
+  await Workspace.setUri(tmpDir)
   await QuickPick.open()
 
   const rows = Locator('.QuickPickItem')
