@@ -400,3 +400,45 @@ test('filters cached command contributions for each layout without pruning the c
   expect(mockRpc.invocations).toContainEqual(['Layout.getAllQuickPickMenuEntries', builtinHash])
   expect(mockRpc.invocations).toContainEqual(['ExtensionHost.getCommands', '', 0, undefined, extensionHash])
 })
+
+test('hides developer commands in the board layout', async () => {
+  const builtin = [
+    { id: 'Developer.crashSharedProcess', label: 'Developer: Crash Shared Process' },
+    { id: 'DebugSharedProcess.debugSharedProcess', label: 'Developer: Debug Shared Process' },
+    { args: ['workers:///1'], id: 'Main.openUri', label: 'Developer: Open Workers View' },
+    { id: 'RebuildNodePty.rebuildNodePty', label: 'Rebuild Node Pty' },
+    { id: 'ContentTracing.start', label: 'Start Content Tracing' },
+    { id: 'Preferences.openSettingsUi', label: 'Preferences: Open Settings Ui' },
+  ]
+  const extensions = [
+    { id: 'sample.inspect', label: 'Developer: Inspect Sample' },
+    { id: 'sample.boardTool', label: 'Developer: Board Tool', paletteScope: 'board' },
+  ]
+  using mockRpc = RendererWorker.registerMockRpc({
+    'ExtensionHost.getCommands': () => extensions,
+    'Layout.getAllQuickPickMenuEntries': () => builtin,
+    'Preferences.get': () => false,
+  })
+
+  expect(await getCommandIdsForLayout('board')).toEqual(['Preferences.openSettingsUi', 'ext.sample.boardTool'])
+  expect(await getCommandIdsForLayout('chat')).toEqual([
+    'Developer.crashSharedProcess',
+    'DebugSharedProcess.debugSharedProcess',
+    'Main.openUri',
+    'RebuildNodePty.rebuildNodePty',
+    'ContentTracing.start',
+    'Preferences.openSettingsUi',
+    'ext.sample.inspect',
+  ])
+  expect(await getCommandIdsForLayout('ide')).toEqual([
+    'Developer.crashSharedProcess',
+    'DebugSharedProcess.debugSharedProcess',
+    'Main.openUri',
+    'RebuildNodePty.rebuildNodePty',
+    'ContentTracing.start',
+    'Preferences.openSettingsUi',
+    'QuickPick.changeLanguageMode',
+    'ext.sample.inspect',
+  ])
+  expect(mockRpc.invocations).toContainEqual(['Layout.getAllQuickPickMenuEntries', undefined])
+})
