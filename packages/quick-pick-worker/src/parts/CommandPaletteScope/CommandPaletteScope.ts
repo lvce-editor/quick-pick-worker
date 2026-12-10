@@ -75,9 +75,28 @@ const ideCommands = new Set([
   'QuickPick.changeLanguageMode',
 ])
 
+// Process, cache and profiling tools target the IDE workbench, not the board.
+const developerCommandGroups = new Set(['ContentTracing', 'DebugSharedProcess', 'Developer', 'RebuildNodePty'])
+
+const developerLabelPrefix = 'Developer:'
+
 const scopes: readonly unknown[] = ['board', 'chat', 'global', 'ide']
 
 export const isCommandPaletteScope = (scope: unknown): scope is CommandPaletteScope => scopes.includes(scope)
+
+const getCommandId = (id: string): string => (id.startsWith('ext.') ? id.slice(4) : id)
+
+const getCommandGroup = (commandId: string): string => {
+  const separator = commandId.indexOf('.')
+  return separator === -1 ? '' : commandId.slice(0, separator)
+}
+
+const isDeveloperCommand = (item: { readonly id?: unknown; readonly label?: unknown }): boolean => {
+  if (typeof item.label === 'string' && item.label.startsWith(developerLabelPrefix)) {
+    return true
+  }
+  return typeof item.id === 'string' && developerCommandGroups.has(getCommandGroup(getCommandId(item.id)))
+}
 
 const getDefaultScope = (id: string): CommandPaletteScope => {
   if (layoutCommands.has(id)) {
@@ -86,15 +105,26 @@ const getDefaultScope = (id: string): CommandPaletteScope => {
   if (id.startsWith('ext.chat2.') || id.startsWith('ext.codex.')) {
     return 'chat'
   }
-  const commandId = id.startsWith('ext.') ? id.slice(4) : id
-  const separator = commandId.indexOf('.')
-  const isIdeCommand = ideCommands.has(commandId) || (separator !== -1 && ideCommandGroups.has(commandId.slice(0, separator)))
+  const commandId = getCommandId(id)
+  const isIdeCommand = ideCommands.has(commandId) || ideCommandGroups.has(getCommandGroup(commandId))
   return isIdeCommand ? 'ide' : 'global'
 }
 
-export const isVisibleInLayout = (item: { readonly id?: unknown; readonly paletteScope?: unknown }, layout: CommandPaletteLayout): boolean => {
-  const defaultScope = typeof item.id === 'string' ? getDefaultScope(item.id) : 'global'
-  const scope = isCommandPaletteScope(item.paletteScope) ? item.paletteScope : defaultScope
-  // The IDE also hosts the chat sidebar and Codex sessions.
+// The IDE also hosts the chat sidebar and Codex sessions.
+const isScopeVisible = (scope: CommandPaletteScope, layout: CommandPaletteLayout): boolean => {
   return scope === 'global' || scope === layout || (layout === 'ide' && scope === 'chat')
+}
+
+export const isVisibleInLayout = (
+  item: { readonly id?: unknown; readonly label?: unknown; readonly paletteScope?: unknown },
+  layout: CommandPaletteLayout,
+): boolean => {
+  if (isCommandPaletteScope(item.paletteScope)) {
+    return isScopeVisible(item.paletteScope, layout)
+  }
+  if (layout === 'board' && isDeveloperCommand(item)) {
+    return false
+  }
+  const scope = typeof item.id === 'string' ? getDefaultScope(item.id) : 'global'
+  return isScopeVisible(scope, layout)
 }
