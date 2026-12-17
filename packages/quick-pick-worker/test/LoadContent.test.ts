@@ -15,6 +15,7 @@ import * as SetValue from '../src/parts/SetValue/SetValue.ts'
 const testState: { consoleErrorSpy?: ReturnType<typeof jest.spyOn> } = {}
 
 beforeEach(() => {
+  QuickPickStates.clear()
   testState.consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {})
 })
 

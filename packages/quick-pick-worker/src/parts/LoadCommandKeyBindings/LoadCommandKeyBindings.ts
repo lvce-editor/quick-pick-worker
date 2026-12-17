@@ -37,8 +37,8 @@ const loadUserKeyBindings = async (invoke: Invoke): Promise<readonly LoadedKeyBi
     const content = await invoke<string>('FileSystem.readFile', 'app://keybindings.json')
     const parsed = JSON.parse(content)
     return Array.isArray(parsed)
-      ? (parsed as readonly LoadedKeyBinding[]).filter(
-          (entry) => entry && (entry.source === 'User' || (typeof entry.key === 'string' && !entry.source)),
+      ? (parsed as readonly (LoadedKeyBinding | null)[]).filter(
+          (entry): entry is LoadedKeyBinding => entry !== null && (entry.source === 'User' || (typeof entry.key === 'string' && !entry.source)),
         )
       : []
   } catch {

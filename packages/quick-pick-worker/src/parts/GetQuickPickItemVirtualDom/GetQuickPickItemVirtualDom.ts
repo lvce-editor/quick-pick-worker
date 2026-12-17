@@ -7,7 +7,16 @@ import * as DomId from '../DomId/DomId.ts'
 import * as GetFileIconVirtualDom from '../GetFileIconVirtualDom/GetFileIconVirtualDom.ts'
 import * as GetHighlights from '../GetHighlights/GetHighlights.ts'
 import * as MergeClassNames from '../MergeClassNames/MergeClassNames.ts'
+import * as QuickPickStrings from '../QuickPickStrings/QuickPickStrings.ts'
 import { text } from '../VirtualDomHelpers/VirtualDomHelpers.ts'
+
+const descriptionNode: VirtualDomNode = {
+  childCount: 1,
+  className: ClassNames.QuickPickItemDescription,
+  type: VirtualDomElements.Div,
+}
+
+const keyNode: VirtualDomNode = { childCount: 1, className: 'Key', type: VirtualDomElements.Span }
 
 export const getQuickPickItemVirtualDom = (visibleItem: VisibleItem): readonly VirtualDomNode[] => {
   const { description, fileIcon, highlights, icon, isActive, label, posInSet, removeButton, setSize, uri } = visibleItem
@@ -24,7 +33,7 @@ export const getQuickPickItemVirtualDom = (visibleItem: VisibleItem): readonly V
   const parent = dom[0] as VirtualDomNode & { id?: string; className: string; childCount: number }
   if (isActive) {
     parent.id = DomId.QuickPickItemActive
-    parent.className += ' ' + ClassNames.QuickPickItemActive
+    parent.className = MergeClassNames.mergeClassNames(parent.className, ClassNames.QuickPickItemActive)
   }
   if (fileIcon) {
     parent.childCount++
@@ -41,32 +50,26 @@ export const getQuickPickItemVirtualDom = (visibleItem: VisibleItem): readonly V
   dom.push(...highlightDom)
   if (description) {
     parent.childCount++
-    dom.push(
-      {
-        childCount: 1,
-        className: ClassNames.QuickPickItemDescription,
-        type: VirtualDomElements.Div,
-      },
-      text(description),
-    )
+    dom.push(descriptionNode, text(description))
   }
   if (visibleItem.keyBinding) {
     parent.childCount++
     const keys = visibleItem.keyBinding.split('+')
     dom.push({ childCount: keys.length, className: 'QuickPickKeyBinding', type: VirtualDomElements.Div })
     for (const key of keys) {
-      dom.push({ childCount: 1, className: 'Key', type: VirtualDomElements.Span }, text(key))
+      dom.push(keyNode, text(key))
     }
   }
   if (removeButton) {
     parent.childCount++
+    const removeLabel = QuickPickStrings.removeFromRecentlyOpened()
     dom.push(
       {
-        ariaLabel: 'Remove from Recently Opened',
+        ariaLabel: removeLabel,
         childCount: 1,
         className: 'QuickPickItemRemove',
         'data-uri': uri,
-        title: 'Remove from Recently Opened',
+        title: removeLabel,
         type: VirtualDomElements.Button,
       },
       text('×'),

@@ -17,6 +17,7 @@ export const test: Test = async ({ Command, expect, Locator, QuickPick, Recently
   const secondItem = items.nth(1)
   const secondRemoveButton = secondItem.locator('.QuickPickItemRemove')
   const input = Locator('#QuickPick .InputBox')
+  await expect(items).toHaveCount(2)
 
   await input.hover()
   await expect(firstRemoveButton).toBeHidden()

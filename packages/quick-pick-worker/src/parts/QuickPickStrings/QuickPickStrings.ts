@@ -115,3 +115,7 @@ export const searchForText = (): string => {
 export const openView = (): string => {
   return I18NString.i18nString(UiStrings.OpenView)
 }
+
+export const removeFromRecentlyOpened = (): string => {
+  return I18NString.i18nString(UiStrings.RemoveFromRecentlyOpened)
+}
