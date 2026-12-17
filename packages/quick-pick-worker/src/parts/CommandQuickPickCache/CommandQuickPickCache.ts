@@ -90,7 +90,8 @@ const isEntry = (value: unknown): value is CommandQuickPickCacheEntry => {
   if (!value || typeof value !== 'object') {
     return false
   }
-  const entry = value as CommandQuickPickCacheEntry
+  // Cached JSON is untrusted, so every field is checked.
+  const entry = value as { readonly builtin?: unknown; readonly extensions?: unknown; readonly version?: unknown }
   return entry.version === version && isContribution(entry.builtin) && isContribution(entry.extensions)
 }
 

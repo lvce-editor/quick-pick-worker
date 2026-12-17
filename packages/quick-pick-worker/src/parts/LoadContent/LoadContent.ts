@@ -52,16 +52,29 @@ const parseArgs = (subId: number, args: readonly unknown[]): ParsedArgs => {
 }
 
 const getLoadedState = async (state: QuickPickState): Promise<QuickPickState> => {
-  const { args, assetDir, fileIconCache, height, itemHeight, maxVisibleItems, platform, uri } = state
+  const {
+    applicationId,
+    args,
+    assetDir,
+    commandPaletteLayout,
+    fileIconCache,
+    height,
+    itemHeight,
+    maxVisibleItems,
+    platform,
+    uid,
+    uri,
+    value: currentValue,
+  } = state
   const id = GetQuickPickProviderId.getQuickPickProviderId(uri)
   const value = GetDefaultValue.getDefaultValue(id, uri, args)
   const prefix = GetQuickPickPrefix.getQuickPickPrefix(value)
   const subId = GetQuickPickSubProviderId.getQuickPickSubProviderId(id, prefix)
-  const commandKeyBindings = subId === QuickPickEntryId.Commands ? await loadCommandKeyBindings(state.applicationId) : {}
+  const commandKeyBindings = subId === QuickPickEntryId.Commands ? await loadCommandKeyBindings(applicationId) : {}
   const newPicks = await GetPicks.getPicks(subId, value, args, {
-    applicationId: state.applicationId,
+    applicationId,
     assetDir,
-    commandPaletteLayout: state.commandPaletteLayout,
+    commandPaletteLayout,
     platform,
   })
   Assert.array(newPicks)
@@ -90,8 +103,8 @@ const getLoadedState = async (state: QuickPickState): Promise<QuickPickState> =>
   const finalDeltaY = GetFinalDeltaY.getFinalDeltaY(listHeight, itemHeight, items.length)
   const parsedArgs = parseArgs(subId, args)
   const finalValue = parsedArgs.initialValue || value
-  const latest = QuickPickStates.get(state.uid)
-  if (latest && latest.newState.uri === state.uri && latest.newState.args === state.args && latest.newState.value !== state.value) {
+  const latest = QuickPickStates.getIfExists(uid)
+  if (latest && latest.newState.uri === uri && latest.newState.args === args && latest.newState.value !== currentValue) {
     return state
   }
 
@@ -127,9 +140,10 @@ export const loadContent = async (state: QuickPickState): Promise<QuickPickState
 
 export const loadContentWithContext = async (context: AsyncCommandContext<QuickPickState>): Promise<void> => {
   const state = context.getState()
+  const { args, uri, value } = state
   const loadedState = await getLoadedState(state)
   await context.updateState((latestState) => {
-    if (latestState.value !== state.value || latestState.uri !== state.uri || latestState.args !== state.args) {
+    if (latestState.value !== value || latestState.uri !== uri || latestState.args !== args) {
       return latestState
     }
     return {

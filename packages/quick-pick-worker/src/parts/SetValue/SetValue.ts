@@ -19,7 +19,8 @@ const requestVersions = new Map<number, number>()
 const requestVersionGenerator = { value: 0 }
 
 const isSamePicker = (state: QuickPickState, latestState: QuickPickState): boolean => {
-  return latestState.uri === state.uri && latestState.args === state.args
+  const { args, uri } = state
+  return latestState.uri === uri && latestState.args === args
 }
 
 const isQuickInput = (args: readonly unknown[]): boolean => {
@@ -33,7 +34,22 @@ const isStaticQuickInput = (args: readonly unknown[]): boolean => {
 }
 
 export const setValue = async (state: QuickPickState, newValue: string): Promise<QuickPickState> => {
-  const { args, assetDir, fileIconCache, height, itemHeight, maxVisibleItems, platform, providerId, value } = state
+  const {
+    applicationId,
+    args,
+    assetDir,
+    commandKeyBindings: currentCommandKeyBindings,
+    commandPaletteLayout,
+    fileIconCache,
+    height,
+    initial,
+    itemHeight,
+    maxVisibleItems,
+    picks,
+    platform,
+    providerId,
+    value,
+  } = state
   if (value === newValue) {
     return state
   }
@@ -44,16 +60,16 @@ export const setValue = async (state: QuickPickState, newValue: string): Promise
   const subId = GetQuickPickSubProviderId.getQuickPickSubProviderId(providerId, prefix)
   const previousSubId = GetQuickPickSubProviderId.getQuickPickSubProviderId(providerId, GetQuickPickPrefix.getQuickPickPrefix(value))
   const commandKeyBindings =
-    previousSubId !== subId && subId === QuickPickEntryId.Commands ? await loadCommandKeyBindings(state.applicationId) : state.commandKeyBindings
+    previousSubId !== subId && subId === QuickPickEntryId.Commands ? await loadCommandKeyBindings(applicationId) : currentCommandKeyBindings
   const quickInput = isQuickInput(args)
-  const reuseFilePicks = !state.initial && CanReuseFilePicks.canReuseFilePicks(providerId, value, newValue, state.picks.length)
+  const reuseFilePicks = !initial && CanReuseFilePicks.canReuseFilePicks(providerId, value, newValue, picks.length)
   const newPicks =
     reuseFilePicks || subId === QuickPickEntryId.LanguageMode || isStaticQuickInput(args)
-      ? state.picks
+      ? picks
       : await GetPicks.getPicks(subId, newValue, args, {
-          applicationId: state.applicationId,
+          applicationId,
           assetDir,
-          commandPaletteLayout: state.commandPaletteLayout,
+          commandPaletteLayout,
           platform,
         })
   const filterValue = quickInput ? '' : GetFilterValue.getFilterValue(providerId, subId, newValue)
@@ -68,6 +84,7 @@ export const setValue = async (state: QuickPickState, newValue: string): Promise
   const finalDeltaY = GetFinalDeltaY.getFinalDeltaY(listHeight, itemHeight, items.length)
 
   return {
+    // eslint-disable-next-line virtual-dom/no-stale-state-after-await -- picks are derived from this snapshot; wrapCommand and setValueWithContext only apply current results
     ...state,
     commandKeyBindings,
     deltaY: 0,
@@ -86,11 +103,12 @@ export const setValue = async (state: QuickPickState, newValue: string): Promise
 
 export const setValueWithContext = async (context: AsyncCommandContext<QuickPickState>, newValue: string): Promise<void> => {
   const state = context.getState()
-  if (state.value === newValue) {
+  const { uid, value } = state
+  if (value === newValue) {
     return
   }
   const requestVersion = ++requestVersionGenerator.value
-  requestVersions.set(state.uid, requestVersion)
+  requestVersions.set(uid, requestVersion)
   const result = await setValue(state, newValue)
   await context.updateState((latestState) => {
     if (requestVersions.get(latestState.uid) !== requestVersion || !isSamePicker(state, latestState)) {
@@ -112,7 +130,7 @@ export const setValueWithContext = async (context: AsyncCommandContext<QuickPick
       value: result.value,
     }
   })
-  if (requestVersions.get(state.uid) === requestVersion) {
-    requestVersions.delete(state.uid)
+  if (requestVersions.get(uid) === requestVersion) {
+    requestVersions.delete(uid)
   }
 }
