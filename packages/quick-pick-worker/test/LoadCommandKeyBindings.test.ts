@@ -5,7 +5,7 @@ import { getKeyLabel, loadCommandKeyBindings } from '../src/parts/LoadCommandKey
 
 test('disabled by default', async () => {
   RendererWorker.registerMockRpc({ 'Preferences.get': () => undefined })
-  expect(await loadCommandKeyBindings()).toEqual({})
+  expect(await loadCommandKeyBindings()).toStrictEqual({})
 })
 
 test('loads extension bindings and gives user bindings precedence', async () => {
@@ -17,7 +17,7 @@ test('loads extension bindings and gives user bindings precedence', async () => 
     ],
     'Preferences.get': () => true,
   })
-  expect(await loadCommandKeyBindings()).toEqual({ 'ext.test.command': 'Ctrl+U', 'QuickPick.showCommands': 'Ctrl+Y' })
+  expect({ ...(await loadCommandKeyBindings()) }).toStrictEqual({ 'ext.test.command': 'Ctrl+U', 'QuickPick.showCommands': 'Ctrl+Y' })
 })
 
 test('formats modifiers and rejects invalid numeric keys', () => {
@@ -36,7 +36,7 @@ test('uses application context and tolerates missing user settings', async () =>
       throw new Error('file missing')
     },
   })
-  expect(await loadCommandKeyBindings('application-1')).toEqual({ 'Test.run': 'F1' })
+  expect({ ...(await loadCommandKeyBindings('application-1')) }).toStrictEqual({ 'Test.run': 'F1' })
   expect(rpc.invocations).toHaveLength(3)
 })
 
@@ -49,7 +49,7 @@ test('ignores persisted system entries and invalid bindings', async () => {
     ],
     'Preferences.get': () => true,
   })
-  expect(await loadCommandKeyBindings()).toEqual({ 'Test.run': 'F1' })
+  expect({ ...(await loadCommandKeyBindings()) }).toStrictEqual({ 'Test.run': 'F1' })
 })
 
 test('keeps the command palette available if the keybinding service fails', async () => {
@@ -59,5 +59,5 @@ test('keeps the command palette available if the keybinding service fails', asyn
     },
     'Preferences.get': () => true,
   })
-  expect(await loadCommandKeyBindings()).toEqual({})
+  expect(await loadCommandKeyBindings()).toStrictEqual({})
 })

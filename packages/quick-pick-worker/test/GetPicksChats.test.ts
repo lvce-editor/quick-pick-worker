@@ -21,11 +21,11 @@ test('filters chat items by title and preserves stable ids', async () => {
 
   const result = await GetPicksChats.getPicks('QUICKPICK', [], { applicationId: 'app', assetDir: '', platform: 0 })
 
-  expect(result.map(({ label, value }) => [label, value])).toEqual([
+  expect(result.map(({ label, value }) => [label, value])).toStrictEqual([
     ['Fix quickpick', 'task-1'],
     ['Fix quickpick', 'task-3'],
   ])
-  expect(mockRpc.invocations).toEqual([['Application.execute', 'app', 'ExtensionHost.executeCommand', 'chat2.getQuickPickItems']])
+  expect(mockRpc.invocations).toStrictEqual([['Application.execute', 'app', 'ExtensionHost.executeCommand', 'chat2.getQuickPickItems']])
 })
 
 test('returns no items when the chat command response is unavailable', async () => {
@@ -33,6 +33,6 @@ test('returns no items when the chat command response is unavailable', async () 
     'ExtensionHost.executeCommand': () => undefined,
   })
 
-  await expect(GetPicksChats.getPicks('query', [], { assetDir: '', platform: 0 })).resolves.toEqual([])
-  expect(mockRpc.invocations).toEqual([['ExtensionHost.executeCommand', 'chat2.getQuickPickItems']])
+  await expect(GetPicksChats.getPicks('query', [], { assetDir: '', platform: 0 })).resolves.toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([['ExtensionHost.executeCommand', 'chat2.getQuickPickItems']])
 })

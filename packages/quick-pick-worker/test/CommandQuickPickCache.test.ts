@@ -28,8 +28,8 @@ test('reads versioned cached command contributions for the same context', async 
     send: (): void => {},
   })
 
-  await expect(CommandQuickPickCache.get('app-a', '/static', 1)).resolves.toEqual(entry)
-  await expect(CommandQuickPickCache.get('app-b', '/static', 1)).resolves.toEqual(entry)
+  await expect(CommandQuickPickCache.get('app-a', '/static', 1)).resolves.toStrictEqual(entry)
+  await expect(CommandQuickPickCache.get('app-b', '/static', 1)).resolves.toStrictEqual(entry)
   expect(urls[0]).not.toBe(urls[1])
   expect(urls[0]).toContain(encodeURIComponent('app-a'))
   expect(urls[1]).toContain(encodeURIComponent('app-b'))

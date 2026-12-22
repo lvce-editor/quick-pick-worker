@@ -23,7 +23,7 @@ test('reads a valid unexpired cache entry', async () => {
     send: (): void => {},
   })
 
-  await expect(QuickPickCache.get('/workspace')).resolves.toEqual(entry)
+  await expect(QuickPickCache.get('/workspace')).resolves.toStrictEqual(entry)
   expect(invocations[0][0]).toBe('Cache.getCacheStorageItem')
   expect(String(invocations[0][1])).toBe('https://quick-pick-cache.invalid/cache/v1/file/workspace')
 })
@@ -45,7 +45,7 @@ test('builds readable cache paths for remote workspaces and safely encodes path 
   await QuickPickCache.get('vscode-remote://ssh-remote+other/home/a folder?x#y')
   await QuickPickCache.get('file:///home/a%20folder/文件#name')
 
-  expect(requests).toEqual([
+  expect(requests).toStrictEqual([
     'https://quick-pick-cache.invalid/cache/v1/remote-ssh/89.167.102.168/home/simon/Documents/levivilet/backend-2',
     'https://quick-pick-cache.invalid/cache/v1/vscode-remote/ssh-remote%2Bhost/home/a%20folder%3Fx%23y',
     'https://quick-pick-cache.invalid/cache/v1/vscode-remote/ssh-remote%2Bother/home/a%20folder%3Fx%23y',
@@ -108,7 +108,7 @@ test('writes entries with a 90 day expiry header', async () => {
   const headers = invocation[4] as Record<string, string>
   const body = String(invocation[2])
   expect(invocation[0]).toBe('Cache.setCacheStorageItem')
-  expect(JSON.parse(body)).toEqual(entry)
+  expect(JSON.parse(body)).toStrictEqual(entry)
   expect(headers['content-type']).toBe('application/json')
   expect(headers['content-length']).toBe(String(new TextEncoder().encode(body).byteLength))
   expect(Date.parse(headers.expires)).toBeGreaterThanOrEqual(before + 90 * 24 * 60 * 60 * 1000 - 1000)

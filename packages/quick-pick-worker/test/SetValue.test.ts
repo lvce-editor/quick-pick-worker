@@ -26,7 +26,7 @@ test('returns same state when value is unchanged', async () => {
   const result = await SetValue.setValue(state, 'test')
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('updates quick input value without requesting picks', async () => {
@@ -42,8 +42,8 @@ test('updates quick input value without requesting picks', async () => {
 
   expect(result.value).toBe('user@example.com')
   expect(result.picks).toBe(state.picks)
-  expect(result.items).toEqual([])
-  expect(mockRpc.invocations).toEqual([])
+  expect(result.items).toStrictEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
 })
 
 test('requests picks for a dynamic quick input', async () => {
@@ -62,8 +62,8 @@ test('requests picks for a dynamic quick input', async () => {
   const result = await SetValue.setValue(state, 'search')
 
   expect(result.value).toBe('search')
-  expect(extensionHostRpc.invocations).toEqual([['ExtensionHostQuickPick.renderQuickInput', 42, 'search']])
-  expect(rendererRpc.invocations).toEqual([])
+  expect(extensionHostRpc.invocations).toStrictEqual([['ExtensionHostQuickPick.renderQuickInput', 42, 'search']])
+  expect(rendererRpc.invocations).toStrictEqual([])
 })
 
 test('updates value and processes picks', async () => {
@@ -128,7 +128,7 @@ test('sets focusedIndex to -1 when no items', async () => {
 
   expect(result.value).toBe('new')
   expect(result.focusedIndex).toBe(-1)
-  expect(result.items).toEqual([])
+  expect(result.items).toStrictEqual([])
   expect(Array.isArray(mockRpc.invocations)).toBe(true)
   expect(mockRpc.invocations.length).toBeGreaterThanOrEqual(0)
 })
@@ -255,7 +255,7 @@ test('filters cached language mode picks', async () => {
   const result = await SetValue.setValue(state, 'java')
 
   expect(result.picks).toBe(state.picks)
-  expect(result.items.map((item) => item.label)).toEqual(['java', 'javascript'])
+  expect(result.items.map((item) => item.label)).toStrictEqual(['java', 'javascript'])
 })
 
 test('reuses complete file picks while narrowing the query', async () => {
@@ -287,9 +287,9 @@ test('reuses complete file picks while narrowing the query', async () => {
   const firstResult = await SetValue.setValue(state, 'a')
   const secondResult = await SetValue.setValue(firstResult, 'ab')
 
-  expect(searchInvocations).toEqual([['FileSearch.searchFile', '/workspace', '', true, '']])
-  expect(firstResult.items.map((item) => item.label)).toEqual(['a.ts', 'ab.ts'])
-  expect(secondResult.items.map((item) => item.label)).toEqual(['ab.ts'])
+  expect(searchInvocations).toStrictEqual([['FileSearch.searchFile', '/workspace', '', true, '']])
+  expect(firstResult.items.map((item) => item.label)).toStrictEqual(['a.ts', 'ab.ts'])
+  expect(secondResult.items.map((item) => item.label)).toStrictEqual(['ab.ts'])
   expect(mockRpc.invocations).toContainEqual(['Preferences.get', 'quickPick.cache'])
 })
 
@@ -398,7 +398,7 @@ test('resets the virtual viewport when filtering shrinks the result set', async 
   expect(result.items).toHaveLength(1)
   expect(result.icons).toHaveLength(1)
   expect(result.deltaY).toBe(0)
-  expect(mockRpc.invocations).toEqual(expect.any(Array))
+  expect(mockRpc.invocations).toStrictEqual(expect.any(Array))
 })
 
 test('supports go-to-column before loadContent initializes the widget', async () => {
@@ -424,8 +424,8 @@ test('supports go-to-column before loadContent initializes the widget', async ()
   expect(result.items).toHaveLength(1)
   expect(result.items[0].label).toBe("Press 'Enter' to go to line 1 column 3")
   expect(result.providerId).toBe(newState.providerId)
-  expect(mockRpc.invocations).toEqual([['GetActiveEditor.getActiveEditorId']])
-  expect(mockEditorRpc.invocations).toEqual([['Editor.getLines2', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['GetActiveEditor.getActiveEditorId']])
+  expect(mockEditorRpc.invocations).toStrictEqual([['Editor.getLines2', 1]])
 })
 
 test('keeps the newest value when provider requests finish out of order', async () => {
@@ -519,13 +519,13 @@ test('does not apply command results after the view is reopened with a custom pi
   const { newState } = QuickPickStates.get(customPickerState.uid)
   expect(newState.providerId).toBe(QuickPickEntryId.Custom)
   expect(newState.value).toBe('')
-  expect(newState.picks).toEqual([branchPick])
-  expect(newState.items).toEqual([branchPick])
-  expect(mockRpc.invocations).toEqual([
+  expect(newState.picks).toStrictEqual([branchPick])
+  expect(newState.items).toStrictEqual([branchPick])
+  expect(mockRpc.invocations).toStrictEqual([
     ['Preferences.get', 'quickPick.showKeyBindings'],
     ['Preferences.get', 'quickPick.cache'],
-    ['Layout.getAllQuickPickMenuEntries'],
-    ['ExtensionHost.getCommands', '', 0],
+    ['Layout.getAllQuickPickMenuEntries', undefined],
+    ['ExtensionHost.getCommands', '', 0, undefined, undefined],
   ])
 })
 
@@ -542,7 +542,7 @@ test('ranks matching commands and focuses SSH Connect when typing ssh', async ()
 
   const result = await SetValue.setValue(state, '>ssh')
 
-  expect(result.items.map((item) => item.label)).toEqual(['SSH: Connect', 'Developer: Crash Shared Process'])
+  expect(result.items.map((item) => item.label)).toStrictEqual(['SSH: Connect', 'Developer: Crash Shared Process'])
   expect(result.focusedIndex).toBe(0)
   expect(mockRpc.invocations).toContainEqual(['Preferences.get', 'quickPick.cache'])
   expect(mockRpc.invocations).toContainEqual(['Layout.getAllQuickPickMenuEntries', undefined])

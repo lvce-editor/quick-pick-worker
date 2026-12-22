@@ -11,7 +11,7 @@ test('getWorkspacePath should invoke Workspace.getUri and return the path', asyn
 
   const result = await getWorkspacePath()
   expect(result).toBe(mockWorkspacePath)
-  expect(mockRpc.invocations).toEqual([['Workspace.getUri']])
+  expect(mockRpc.invocations).toStrictEqual([['Workspace.getUri']])
 })
 
 test('getWorkspacePath should handle different workspace paths', async () => {
@@ -23,5 +23,5 @@ test('getWorkspacePath should handle different workspace paths', async () => {
 
   const result = await getWorkspacePath()
   expect(result).toBe(mockWorkspacePath)
-  expect(mockRpc.invocations).toEqual([['Workspace.getUri']])
+  expect(mockRpc.invocations).toStrictEqual([['Workspace.getUri']])
 })

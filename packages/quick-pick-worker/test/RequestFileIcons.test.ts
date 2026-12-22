@@ -15,8 +15,8 @@ test('batches file and folder icons and preserves unnamed positions', async () =
     { name: 'other.txt', path: '/other.txt', type: DirentType.File },
   ]
 
-  expect(await RequestFileIcons.requestFileIcons(requests)).toEqual(['/icons/file.svg', '', '/icons/folder.svg', '/icons/other.svg'])
-  expect(mockRpc.invocations).toEqual([
+  expect(await RequestFileIcons.requestFileIcons(requests)).toStrictEqual(['/icons/file.svg', '', '/icons/folder.svg', '/icons/other.svg'])
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [
@@ -30,7 +30,7 @@ test('batches file and folder icons and preserves unnamed positions', async () =
 
 test('skips the worker call when there are no named requests', async () => {
   using mockRpc = IconThemeWorker.registerMockRpc({})
-  expect(await RequestFileIcons.requestFileIcons([])).toEqual([])
-  expect(await RequestFileIcons.requestFileIcons([{ name: '', path: '/unnamed', type: DirentType.File }])).toEqual([''])
-  expect(mockRpc.invocations).toEqual([])
+  expect(await RequestFileIcons.requestFileIcons([])).toStrictEqual([])
+  expect(await RequestFileIcons.requestFileIcons([{ name: '', path: '/unnamed', type: DirentType.File }])).toStrictEqual([''])
+  expect(mockRpc.invocations).toStrictEqual([])
 })

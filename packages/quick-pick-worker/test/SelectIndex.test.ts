@@ -75,7 +75,7 @@ test('selectIndex calls select function and returns state for Hide command', asy
   expect(closeWidgetCalled).toBe(true)
   expect(closeWidgetId).toBe(123)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Viewlet.closeWidget', 123], ['test-command']])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.closeWidget', 123], ['test-command']])
 })
 
 test('selectIndex handles default command case', async () => {
@@ -143,8 +143,8 @@ test('selectIndex opens the color theme provider from the command palette', asyn
   expect(result.providerId).toBe(QuickPickEntryId.ColorTheme)
   expect(result.uri).toBe(QuickPickEntryUri.ColorTheme)
   expect(result.value).toBe('')
-  expect(result.items.map((item) => item.label)).toEqual(['atom-one-dark', 'ayu'])
-  expect(mockRpc.invocations).toEqual([['ColorTheme.getColorThemeNames', '', 0], ['ColorTheme.getColorTheme']])
+  expect(result.items.map((item) => item.label)).toStrictEqual(['atom-one-dark', 'ayu'])
+  expect(mockRpc.invocations).toStrictEqual([['ColorTheme.getColorThemeNames', '', 0], ['ColorTheme.getColorTheme']])
 })
 
 test('selectIndex calculates actualIndex correctly with minLineY', async () => {
@@ -231,7 +231,7 @@ test('selectIndex calculates actualIndex correctly with minLineY', async () => {
 
   expect(closeWidgetCalled).toBe(true)
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Viewlet.closeWidget', 123], ['test-command']])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.closeWidget', 123], ['test-command']])
 })
 
 test('selectIndex closes a custom quick pick before executing its item command', async () => {
@@ -266,7 +266,7 @@ test('selectIndex closes a custom quick pick before executing its item command',
   const result = await selectIndex(state, 0)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.closeWidget', 123],
     ['Layout.openSideBarViewlet', 'Search'],
   ])
@@ -301,7 +301,7 @@ test('selectIndex closes an open recent quick pick without awaiting the workspac
   const result = await selectIndex(state, 0)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.closeWidget', 123],
     ['Workspace.setPath', '/home/user/project'],
   ])
@@ -337,7 +337,7 @@ test('selectIndex closes the command palette before opening keybindings', async 
   const result = await selectIndex(state, 0)
 
   expect(result).toBe(state)
-  expect(mockRpc.invocations).toEqual([['Viewlet.closeWidget', 123], ['Main.openKeyBindings']])
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.closeWidget', 123], ['Main.openKeyBindings']])
 })
 
 test('extension commands keep their application after closing the command palette', async () => {
@@ -357,7 +357,7 @@ test('extension commands keep their application after closing the command palett
   }
   await selectIndex(state, 0)
   await started.promise
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Viewlet.closeWidget', 123],
     ['Application.execute', 'source', 'ExtensionHost.executeCommand', 'eslint.showPerformanceTrace'],
   ])
@@ -388,6 +388,6 @@ test('opens language mode picks while the registry still contains the command pi
   QuickPickStates.set(state.uid, state, state)
   const result = await selectIndex(state, 0)
   expect(result.providerId).toBe(QuickPickEntryId.LanguageMode)
-  expect(result.items.map((pick) => pick.label)).toEqual(['xyz'])
+  expect(result.items.map((pick) => pick.label)).toStrictEqual(['xyz'])
   expect(mockLanguages.invocations).toHaveLength(1)
 })
