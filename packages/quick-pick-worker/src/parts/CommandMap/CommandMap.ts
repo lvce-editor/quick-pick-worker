@@ -67,6 +67,7 @@ export const commandMap = {
   'QuickPick.handleScrollBarPointerMove': WrapCommand.wrapCommand(HandleScrollbarPointerMove.handleScrollBarPointerMove),
   'QuickPick.handleScrollBarPointerUp': WrapCommand.wrapCommand(HandleScrollbarPointerUp.handleScrollBarPointerUp),
   'QuickPick.handleStatusBarMessagePort': handleStatusBarMessagePort,
+  'QuickPick.handleUserInput': SerializeCommand.serialize(WrapCommand.wrapAsyncCommand(HandleInput.handleUserInputWithContext)),
   'QuickPick.handleWheel': WrapCommand.wrapCommand(HandleWheel.handleWheel),
   'QuickPick.initialize': initialize,
   'QuickPick.loadContent': WrapCommand.wrapAsyncCommand(LoadContent.loadContentWithContext),

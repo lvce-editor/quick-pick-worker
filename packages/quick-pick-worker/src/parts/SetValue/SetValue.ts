@@ -101,7 +101,11 @@ export const setValue = async (state: QuickPickState, newValue: string): Promise
   }
 }
 
-export const setValueWithContext = async (context: AsyncCommandContext<QuickPickState>, newValue: string): Promise<void> => {
+export const setValueWithContext = async (
+  context: AsyncCommandContext<QuickPickState>,
+  newValue: string,
+  inputSource = InputSource.Script,
+): Promise<void> => {
   const state = context.getState()
   const { uid, value } = state
   if (value === newValue) {
@@ -122,7 +126,7 @@ export const setValueWithContext = async (context: AsyncCommandContext<QuickPick
       finalDeltaY: result.finalDeltaY,
       focusedIndex: result.focusedIndex,
       icons: result.icons,
-      inputSource: result.inputSource,
+      inputSource,
       items: result.items,
       maxLineY: result.maxLineY,
       minLineY: result.minLineY,

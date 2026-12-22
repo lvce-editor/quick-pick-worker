@@ -2,9 +2,12 @@ import { beforeEach, expect, test } from '@jest/globals'
 import { RendererWorker } from '@lvce-editor/rpc-registry'
 import { commandMap } from '../src/parts/CommandMap/CommandMap.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
+import * as Diff2 from '../src/parts/Diff2/Diff2.ts'
+import * as DiffType from '../src/parts/DiffType/DiffType.ts'
 import * as InputSource from '../src/parts/InputSource/InputSource.ts'
 import * as QuickPickEntryId from '../src/parts/QuickPickEntryId/QuickPickEntryId.ts'
 import * as QuickPickStates from '../src/parts/QuickPickStates/QuickPickStates.ts'
+import { renderEventListeners } from '../src/parts/RenderEventListeners/RenderEventListeners.ts'
 
 beforeEach(() => {
   QuickPickStates.clear()
@@ -74,4 +77,37 @@ test('select current index waits for a pending input update', async () => {
     ['Viewlet.closeWidget', uid],
     ['Workspace.close'],
   ])
+})
+
+const createBranchNameState = (uid: number): void => {
+  const state = {
+    ...CreateDefaultState.createDefaultState(),
+    args: [[], 0, { initialValue: 'feature/', mode: 'quickInput', type: 'text' }],
+    providerId: QuickPickEntryId.Custom,
+    uid,
+    value: 'feature/',
+  }
+  QuickPickStates.set(uid, state, state)
+}
+
+test('typed text is not written back to the input', async () => {
+  const uid = 124
+  createBranchNameState(uid)
+  const inputListener = renderEventListeners().find((listener) => listener.params.includes('event.target.value'))
+  const command = commandMap[`QuickPick.${inputListener?.params[0]}` as 'QuickPick.handleUserInput']
+
+  await command(uid, 'feature/a')
+
+  expect(QuickPickStates.get(uid).newState.value).toBe('feature/a')
+  expect(Diff2.diff2(uid)).not.toContain(DiffType.RenderValue)
+})
+
+test('a value set by a command is written to the input', async () => {
+  const uid = 125
+  createBranchNameState(uid)
+
+  await commandMap['QuickPick.handleInput'](uid, 'feature/a')
+
+  expect(QuickPickStates.get(uid).newState.value).toBe('feature/a')
+  expect(Diff2.diff2(uid)).toContain(DiffType.RenderValue)
 })

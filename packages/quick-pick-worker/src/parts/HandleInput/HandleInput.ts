@@ -11,7 +11,7 @@ export const handleInputWithContext = async (
 ): Promise<void> => {
   const { value } = context.getState()
   if (value !== newValue) {
-    await SetValue.setValueWithContext(context, newValue)
+    await SetValue.setValueWithContext(context, newValue, inputSource)
   }
   await context.updateState((latestState) => {
     if (latestState.value !== newValue) {
@@ -23,6 +23,12 @@ export const handleInputWithContext = async (
       inputSource,
     }
   })
+}
+
+// The input element already contains the typed value. Writing it back later would
+// overwrite characters typed in the meantime.
+export const handleUserInputWithContext = (context: AsyncCommandContext<QuickPickState>, newValue: string): Promise<void> => {
+  return handleInputWithContext(context, newValue, newValue.length, InputSource.User)
 }
 
 // TODO when user types letters -> no need to query provider again -> just filter existing results
