@@ -14,7 +14,7 @@ test('opens the stable task id in the owning application', async () => {
     'application-1',
   )
 
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     ['Application.execute', 'application-1', 'ExtensionHost.executeCommand', 'chat2.openQuickPickItem', 'task-123'],
   ])
   expect(result.command).toBe(QuickPickReturnValue.Hide)
@@ -38,6 +38,6 @@ test('ignores chat picks without a stable id', async () => {
     '',
   )
 
-  expect(mockRpc.invocations).toEqual([])
+  expect(mockRpc.invocations).toStrictEqual([])
   expect(result.command).toBe(QuickPickReturnValue.Hide)
 })

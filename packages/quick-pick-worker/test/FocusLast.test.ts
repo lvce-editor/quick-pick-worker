@@ -26,7 +26,7 @@ test('focusLast focuses the last item', async () => {
   const result = await focusLast(state)
 
   expect(result.focusedIndex).toBe(2)
-  expect(mockRpc.invocations).toEqual([
+  expect(mockRpc.invocations).toStrictEqual([
     [
       'IconTheme.getIcons',
       [

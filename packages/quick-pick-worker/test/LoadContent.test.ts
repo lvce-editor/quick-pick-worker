@@ -63,7 +63,7 @@ test('loadContent handles builtin command only', async () => {
 
   const result = await loadContent(state)
 
-  expect(result.picks).toEqual([
+  expect(result.picks).toStrictEqual([
     expect.objectContaining({
       id: 'QuickPick.changeLanguageMode',
       label: 'Change Language Mode',
@@ -244,7 +244,7 @@ test('loadContent preserves args', async () => {
 
   const result = await loadContent(state)
 
-  expect(result.args).toEqual(args)
+  expect(result.args).toStrictEqual(args)
 })
 
 test('loadContent sets cursorOffset to value length', async () => {
@@ -448,7 +448,7 @@ test('loadContent focuses the current color theme and makes it visible', async (
   expect(result.minLineY).toBe(6)
   expect(result.maxLineY).toBe(16)
   expect(result.deltaY).toBe(180)
-  expect(result.items.map((item) => item.label)).toEqual(colorThemes)
+  expect(result.items.map((item) => item.label)).toStrictEqual(colorThemes)
   expect(result.icons).toHaveLength(10)
   expect(mockRpc.invocations).toContainEqual(['ColorTheme.getColorTheme'])
 })
@@ -591,13 +591,13 @@ test('loadContent initializes go to line with :', async () => {
 
   expect(result.value).toBe(':')
   expect(result.cursorOffset).toBe(1)
-  expect(result.picks).toEqual([
+  expect(result.picks).toStrictEqual([
     expect.objectContaining({
       label: 'Type a line number to go to (from 1 to 2)',
     }),
   ])
-  expect(mockRpc.invocations).toEqual([['GetActiveEditor.getActiveEditorId']])
-  expect(mockEditorRpc.invocations).toEqual([['Editor.getLines2', 1]])
+  expect(mockRpc.invocations).toStrictEqual([['GetActiveEditor.getActiveEditorId']])
+  expect(mockEditorRpc.invocations).toStrictEqual([['Editor.getLines2', 1]])
 })
 
 test('loadContent commits state before notifying that the quick pick is visible', async () => {

@@ -26,7 +26,7 @@ test('getPicks returns builtin picks', async () => {
   consoleErrorSpy.mockRestore()
 
   expect(result).toHaveLength(3)
-  expect(result[0]).toEqual({
+  expect(result[0]).toStrictEqual({
     args: undefined,
     description: '',
     direntType: 0,
@@ -61,7 +61,7 @@ test('getPicks returns extension picks with ext prefix', async () => {
   const result = await GetPicksCommand.getPicks('', ['', 0])
 
   expect(result).toHaveLength(3)
-  expect(result[1]).toEqual({
+  expect(result[1]).toStrictEqual({
     args: undefined,
     description: '',
     direntType: 0,
@@ -73,7 +73,7 @@ test('getPicks returns extension picks with ext prefix', async () => {
     uri: '',
   })
   expect((result[2] as CommandItem).id).toBe('ext.ext.command2')
-  expect((result[2] as CommandItem).args).toEqual(['arg1'])
+  expect((result[2] as CommandItem).args).toStrictEqual(['arg1'])
   expect(mockRpc.invocations).toContainEqual(['Preferences.get', 'quickPick.cache'])
   expect(mockRpc.invocations).toContainEqual(['Layout.getAllQuickPickMenuEntries', undefined])
   expect(mockRpc.invocations).toContainEqual(['ExtensionHost.getCommands', '', 0, undefined, undefined])
@@ -218,8 +218,8 @@ test('sorts the bare command prompt and preserves provider order for filtered qu
   const unfiltered = await GetPicksCommand.getPicks('>', ['', 0])
   const filtered = await GetPicksCommand.getPicks('>Layout', ['', 0])
 
-  expect(unfiltered.map((item) => item.label)).toEqual(['Account: Sign In', 'Change Language Mode', 'Tasks: Run default build task'])
-  expect(filtered.map((item) => item.label)).toEqual(['Tasks: Run default build task', 'Account: Sign In', 'Change Language Mode'])
+  expect(unfiltered.map((item) => item.label)).toStrictEqual(['Account: Sign In', 'Change Language Mode', 'Tasks: Run default build task'])
+  expect(filtered.map((item) => item.label)).toStrictEqual(['Tasks: Run default build task', 'Account: Sign In', 'Change Language Mode'])
   expect(builtinPicks[0].id).toBe('Tasks.runDefaultBuildTask')
   expect(mockRpc.invocations).toHaveLength(6)
 })
@@ -254,7 +254,7 @@ test('reuses cached contributions when both providers confirm their hashes', asy
 
   const result = await GetPicksCommand.getPicks('>', ['', 0], { applicationId: 'app-a', assetDir: '/static', platform: 1 })
 
-  expect(result.map((item) => (item as CommandItem).id)).toEqual(['cached.builtin', 'ext.cached.extension'])
+  expect(result.map((item) => (item as CommandItem).id)).toStrictEqual(['cached.builtin', 'ext.cached.extension'])
   expect(mockRpc.invocations).toContainEqual(['Layout.getAllQuickPickMenuEntries', hash])
   expect(mockRpc.invocations).toContainEqual(['Application.execute', 'app-a', 'ExtensionHost.getCommands', '/static', 1, hash])
 })
@@ -298,7 +298,7 @@ test('refreshes changed contributions after providers reject cached hashes', asy
 
   const result = await GetPicksCommand.getPicks('', ['', 0])
 
-  expect(result.map((item) => (item as CommandItem).id)).toEqual(['new.builtin', 'QuickPick.changeLanguageMode', 'ext.new.extension'])
+  expect(result.map((item) => (item as CommandItem).id)).toStrictEqual(['new.builtin', 'QuickPick.changeLanguageMode', 'ext.new.extension'])
   expect(mockRpc.invocations).toContainEqual(['Layout.getAllQuickPickMenuEntries', previousHash])
   expect(mockRpc.invocations).toContainEqual(['ExtensionHost.getCommands', '', 0, undefined, previousHash])
   expect(writes).toHaveLength(1)
@@ -326,7 +326,11 @@ test('keeps command selection usable when cache storage is unavailable', async (
 
   const result = await GetPicksCommand.getPicks('', ['', 0])
 
-  expect(result.map((item) => (item as CommandItem).id)).toEqual(['available.builtin', 'QuickPick.changeLanguageMode', 'ext.available.extension'])
+  expect(result.map((item) => (item as CommandItem).id)).toStrictEqual([
+    'available.builtin',
+    'QuickPick.changeLanguageMode',
+    'ext.available.extension',
+  ])
   expect(mockRpc.invocations).toContainEqual(['ExtensionHost.getCommands', '', 0, undefined, null])
 })
 
@@ -370,19 +374,19 @@ test('filters cached command contributions for each layout without pruning the c
     'Preferences.get': () => true,
   })
 
-  expect(await getCommandIdsForLayout('board')).toEqual([
+  expect(await getCommandIdsForLayout('board')).toStrictEqual([
     'Preferences.openSettingsUi',
     'ext.chat2.showAiNativeLayout',
     'ext.custom.createCard',
     'ext.Editors',
   ])
-  expect(await getCommandIdsForLayout('chat')).toEqual([
+  expect(await getCommandIdsForLayout('chat')).toStrictEqual([
     'Preferences.openSettingsUi',
     'ext.chat2.newChat',
     'ext.chat2.showAiNativeLayout',
     'ext.Editors',
   ])
-  expect(await getCommandIdsForLayout('ide')).toEqual([
+  expect(await getCommandIdsForLayout('ide')).toStrictEqual([
     'Main.CloseEditor',
     'Main.closeAllEditors',
     'Preferences.openSettingsUi',
@@ -391,7 +395,7 @@ test('filters cached command contributions for each layout without pruning the c
     'ext.chat2.showAiNativeLayout',
     'ext.Editors',
   ])
-  expect(await getCommandIdsForLayout('board')).toEqual([
+  expect(await getCommandIdsForLayout('board')).toStrictEqual([
     'Preferences.openSettingsUi',
     'ext.chat2.showAiNativeLayout',
     'ext.custom.createCard',
@@ -420,8 +424,8 @@ test('hides developer commands in the board layout', async () => {
     'Preferences.get': () => false,
   })
 
-  expect(await getCommandIdsForLayout('board')).toEqual(['Preferences.openSettingsUi', 'ext.sample.boardTool'])
-  expect(await getCommandIdsForLayout('chat')).toEqual([
+  expect(await getCommandIdsForLayout('board')).toStrictEqual(['Preferences.openSettingsUi', 'ext.sample.boardTool'])
+  expect(await getCommandIdsForLayout('chat')).toStrictEqual([
     'Developer.crashSharedProcess',
     'DebugSharedProcess.debugSharedProcess',
     'Main.openUri',
@@ -430,7 +434,7 @@ test('hides developer commands in the board layout', async () => {
     'Preferences.openSettingsUi',
     'ext.sample.inspect',
   ])
-  expect(await getCommandIdsForLayout('ide')).toEqual([
+  expect(await getCommandIdsForLayout('ide')).toStrictEqual([
     'Developer.crashSharedProcess',
     'DebugSharedProcess.debugSharedProcess',
     'Main.openUri',
