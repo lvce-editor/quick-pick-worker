@@ -3,6 +3,7 @@ import { RendererWorker } from '@lvce-editor/rpc-registry'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
 import * as HandleBlur from '../src/parts/HandleBlur/HandleBlur.ts'
+import * as QuickPickCallbacks from '../src/parts/QuickPickCallbacks/QuickPickCallbacks.ts'
 import * as QuickPickEntryId from '../src/parts/QuickPickEntryId/QuickPickEntryId.ts'
 
 test('returns state unchanged', async () => {
@@ -142,4 +143,70 @@ test('does not resolve a callback when executable custom items lose focus', asyn
 
   expect(result).toBe(state)
   expect(mockRpc.invocations).toStrictEqual([['Viewlet.closeWidget', 123]])
+})
+
+test('resolves worker-owned callbacks locally when the quick pick loses focus', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'QuickPick.executeCallback': () => {
+      throw new Error('should not resolve a renderer callback for a worker-owned callback')
+    },
+    'Viewlet.closeWidget': () => {},
+  })
+
+  const { id, promise } = QuickPickCallbacks.registerCallback()
+  const state: QuickPickState = {
+    ...CreateDefaultState.createDefaultState(),
+    args: ['custom', [], id, { callbackOwner: 'quickPickWorker', mode: 'quickPick' }],
+    providerId: QuickPickEntryId.Custom,
+    uid: 123,
+  }
+
+  const result = await HandleBlur.handleBlur(state)
+
+  expect(result).toBe(state)
+  expect(await promise).toBeUndefined()
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.closeWidget', 123]])
+})
+
+test('resolves worker-owned quick input callbacks with a canceled result when the widget loses focus', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'QuickPick.executeCallback': () => {
+      throw new Error('should not resolve a renderer callback for a worker-owned callback')
+    },
+    'Viewlet.closeWidget': () => {},
+  })
+
+  const { id, promise } = QuickPickCallbacks.registerCallback()
+  const state: QuickPickState = {
+    ...CreateDefaultState.createDefaultState(),
+    args: ['custom', [], id, { callbackOwner: 'quickPickWorker', mode: 'quickInput' }],
+    providerId: QuickPickEntryId.Custom,
+    uid: 124,
+  }
+
+  await HandleBlur.handleBlur(state)
+
+  expect(await promise).toStrictEqual({ canceled: true, inputValue: '' })
+  expect(mockRpc.invocations).toStrictEqual([['Viewlet.closeWidget', 124]])
+})
+
+test('still resolves renderer-owned callbacks when the quick pick loses focus', async () => {
+  using mockRpc = RendererWorker.registerMockRpc({
+    'QuickPick.executeCallback': () => {},
+    'Viewlet.closeWidget': () => {},
+  })
+
+  const state: QuickPickState = {
+    ...CreateDefaultState.createDefaultState(),
+    args: ['custom', [], 77, { mode: 'quickPick' }],
+    providerId: QuickPickEntryId.Custom,
+    uid: 125,
+  }
+
+  await HandleBlur.handleBlur(state)
+
+  expect(mockRpc.invocations).toStrictEqual([
+    ['QuickPick.executeCallback', 77, undefined],
+    ['Viewlet.closeWidget', 125],
+  ])
 })
