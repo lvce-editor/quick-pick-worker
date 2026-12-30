@@ -1,5 +1,6 @@
 import { beforeEach, expect, test } from '@jest/globals'
 import { IconThemeWorker, EditorWorker, FileSearchWorker, RendererWorker } from '@lvce-editor/rpc-registry'
+import type { ProtoVisibleItem } from '../src/parts/ProtoVisibleItem/ProtoVisibleItem.ts'
 import type { QuickPickState } from '../src/parts/QuickPickState/QuickPickState.ts'
 import * as Create2 from '../src/parts/Create2/Create2.ts'
 import * as CreateDefaultState from '../src/parts/CreateDefaultState/CreateDefaultState.ts'
@@ -571,4 +572,151 @@ test('setValueWithContext resets the scrolled viewport when filtering', async ()
   expect(newState.maxLineY).toBe(1)
   expect(newState.items).toHaveLength(1)
   expect(mockRpc.invocations).toHaveLength(1)
+})
+
+const createCommandPick = (id: string, label: string): ProtoVisibleItem => {
+  return {
+    args: undefined,
+    description: '',
+    direntType: 0,
+    fileIcon: '',
+    icon: '',
+    id,
+    label,
+    matches: [],
+    uri: '',
+  }
+}
+
+const loadedCommandPicks = [
+  createCommandPick('account.signIn', 'Account: Sign In'),
+  createCommandPick('extensionHost.runCommand', 'VS Code Extension Host: Run Command'),
+  createCommandPick('developer.reloadWindow', 'Developer: Reload Window'),
+]
+
+test('setValueWithContext filters loaded commands before the picks request resolves', async () => {
+  const { promise: pendingPicks, resolve: resolvePicks } = Promise.withResolvers<readonly unknown[]>()
+  const { promise: pendingRequestStarted, resolve: notifyRequestStarted } = Promise.withResolvers<void>()
+  using mockRpc = RendererWorker.registerMockRpc({
+    'ExtensionHost.getCommands'(): Promise<readonly unknown[]> {
+      notifyRequestStarted()
+      return pendingPicks
+    },
+    'Layout.getAllQuickPickMenuEntries': () => [],
+  })
+  const state: QuickPickState = {
+    ...CreateDefaultState.createDefaultState(),
+    focusedIndex: 0,
+    items: loadedCommandPicks,
+    picks: loadedCommandPicks,
+    providerId: QuickPickEntryId.EveryThing,
+    uid: 1100,
+    uri: QuickPickEntryUri.EveryThing,
+    value: '>',
+  }
+  QuickPickStates.set(state.uid, state, state)
+  const setValueCommand = QuickPickStates.wrapAsyncCommand(SetValue.setValueWithContext)
+
+  const pendingCommand = setValueCommand(state.uid, '>run')
+  await pendingRequestStarted
+
+  // The picks request is still pending: the list must already follow the new value.
+  const { newState } = QuickPickStates.get(state.uid)
+  expect(newState.value).toBe('>run')
+  expect(newState.items.map((item) => item.label)).toStrictEqual(['VS Code Extension Host: Run Command'])
+  expect(newState.focusedIndex).toBe(0)
+  expect(newState.picksPending).toBe(true)
+
+  resolvePicks([])
+  await pendingCommand
+
+  const { newState: finalState } = QuickPickStates.get(state.uid)
+  expect(finalState.value).toBe('>run')
+  expect(finalState.picksPending).toBe(false)
+  expect(mockRpc.invocations).toContainEqual(['ExtensionHost.getCommands', '', 0, undefined, undefined])
+})
+
+test('setValueWithContext clears old-provider items while the new provider loads', async () => {
+  const { promise: pendingPicks, resolve: resolvePicks } = Promise.withResolvers<readonly unknown[]>()
+  const { promise: pendingRequestStarted, resolve: notifyRequestStarted } = Promise.withResolvers<void>()
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'ExtensionHost.getCommands'(): Promise<readonly unknown[]> {
+      notifyRequestStarted()
+      return pendingPicks
+    },
+    'Layout.getAllQuickPickMenuEntries': () => [],
+  })
+  const fileItem = {
+    args: undefined,
+    description: '',
+    direntType: 1,
+    fileIcon: '',
+    icon: '',
+    label: 'file1.txt',
+    matches: [],
+    uri: '/file1.txt',
+  }
+  const state: QuickPickState = {
+    ...CreateDefaultState.createDefaultState(),
+    focusedIndex: 0,
+    items: [fileItem],
+    picks: [fileItem],
+    providerId: QuickPickEntryId.EveryThing,
+    uid: 1101,
+    uri: QuickPickEntryUri.EveryThing,
+    value: 'file',
+  }
+  QuickPickStates.set(state.uid, state, state)
+  const setValueCommand = QuickPickStates.wrapAsyncCommand(SetValue.setValueWithContext)
+
+  const pendingCommand = setValueCommand(state.uid, '>')
+  await pendingRequestStarted
+
+  const { newState } = QuickPickStates.get(state.uid)
+  expect(newState.value).toBe('>')
+  expect(newState.items).toStrictEqual([])
+  expect(newState.focusedIndex).toBe(-1)
+  expect(newState.picksPending).toBe(true)
+
+  resolvePicks([])
+  await pendingCommand
+  expect(QuickPickStates.get(state.uid).newState.picksPending).toBe(false)
+})
+
+test('setValueWithContext keeps the item the user moved to while the refresh was pending', async () => {
+  const { promise: pendingPicks, resolve: resolvePicks } = Promise.withResolvers<readonly unknown[]>()
+  const { promise: pendingRequestStarted, resolve: notifyRequestStarted } = Promise.withResolvers<void>()
+  using _mockRpc = RendererWorker.registerMockRpc({
+    'ExtensionHost.getCommands'(): Promise<readonly unknown[]> {
+      notifyRequestStarted()
+      return pendingPicks
+    },
+    'Layout.getAllQuickPickMenuEntries': () => [],
+  })
+  const state: QuickPickState = {
+    ...CreateDefaultState.createDefaultState(),
+    focusedIndex: 0,
+    items: loadedCommandPicks,
+    picks: loadedCommandPicks,
+    providerId: QuickPickEntryId.EveryThing,
+    uid: 1102,
+    uri: QuickPickEntryUri.EveryThing,
+    value: '>',
+  }
+  QuickPickStates.set(state.uid, state, state)
+  const setValueCommand = QuickPickStates.wrapAsyncCommand(SetValue.setValueWithContext)
+
+  const pendingCommand = setValueCommand(state.uid, '>r')
+  await pendingRequestStarted
+  // The user moves focus to the second item while the refresh is pending.
+  const current = QuickPickStates.get(state.uid).newState
+  expect(current.items.length).toBeGreaterThan(1)
+  const movedLabel = current.items[1].label
+  QuickPickStates.set(state.uid, current, { ...current, focusedIndex: 1 })
+
+  resolvePicks(loadedCommandPicks)
+  await pendingCommand
+
+  const { newState } = QuickPickStates.get(state.uid)
+  expect(newState.items[newState.focusedIndex].label).toBe(movedLabel)
 })

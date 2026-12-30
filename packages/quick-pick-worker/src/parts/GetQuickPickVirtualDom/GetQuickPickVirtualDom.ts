@@ -42,6 +42,7 @@ export const getQuickPickVirtualDom = (
   placeholder = '',
   inputAriaLabel?: string,
   textInput = false,
+  picksPending = false,
 ): readonly VirtualDomNode[] => {
   const quickOpen = QuickPickStrings.quickOpen()
   if (textInput) {
@@ -57,7 +58,7 @@ export const getQuickPickVirtualDom = (
     ]
   }
   const shouldShowScrollbar = scrollBarHeight > 0
-  const quickPickItemsDom = GetQuickPickItemsVirtualDom.getQuickPickItemsVirtualDom(visibleItems)
+  const quickPickItemsDom = GetQuickPickItemsVirtualDom.getQuickPickItemsVirtualDom(visibleItems, picksPending)
   const listItemsChildCount = getRootNodeCount(quickPickItemsDom)
   return [
     {

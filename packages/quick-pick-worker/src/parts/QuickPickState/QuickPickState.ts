@@ -24,6 +24,8 @@ export interface QuickPickState extends Omit<List<ProtoVisibleItem>, 'handleOffs
   readonly maxVisibleItems: number
   readonly minimumSliderSize: number
   readonly picks: readonly ProtoVisibleItem[]
+  // True while the picks for the current value are being requested; the list is not known to be empty yet.
+  readonly picksPending: boolean
   readonly placeholder: string
   readonly platform: number
   readonly providerId: number
