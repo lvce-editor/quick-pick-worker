@@ -35,6 +35,7 @@ export const create = (
     initial: true,
     maxVisibleItems: 12,
     picks: [],
+    picksPending: false,
     recentPickIds: Object.create(null),
     recentPicks: [],
     state: QuickPickOpenState.Default,

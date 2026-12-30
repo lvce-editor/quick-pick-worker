@@ -24,6 +24,7 @@ export const createDefaultState = (): QuickPickState => {
     inputSource: InputSource.User,
     maxVisibleItems: 10,
     picks: [],
+    picksPending: false,
     placeholder: '',
     platform: 0,
     providerId: 0,

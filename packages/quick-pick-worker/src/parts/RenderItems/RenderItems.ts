@@ -7,7 +7,7 @@ import * as GetQuickPickVirtualDom from '../GetQuickPickVirtualDom/GetQuickPickV
 import * as IsTextInput from '../IsTextInput/IsTextInput.ts'
 
 export const renderItemsDom = (state: QuickPickState): readonly VirtualDomNode[] => {
-  const { args, initial, placeholder, providerId, value } = state
+  const { args, initial, picksPending, placeholder, providerId, value } = state
   if (initial) {
     return []
   }
@@ -20,6 +20,7 @@ export const renderItemsDom = (state: QuickPickState): readonly VirtualDomNode[]
     placeholder,
     inputAriaLabel,
     IsTextInput.isTextInput(args),
+    picksPending,
   )
 }
 
