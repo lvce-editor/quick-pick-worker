@@ -43,7 +43,7 @@
     "@jest/globals": "^30.5.2",
     "@lvce-editor/assert": "^1.11.0",
     "@lvce-editor/constants": "^5.32.0",
-    "@lvce-editor/fuzzy-search": "^2.7.0",
+    "@lvce-editor/fuzzy-search": "^2.8.1",
     "@lvce-editor/i18n": "^2.11.0",
     "@lvce-editor/list": "^1.16.0",
     "@lvce-editor/rpc": "^6.24.0",
