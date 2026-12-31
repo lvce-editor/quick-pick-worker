@@ -1,11 +1,7 @@
 export type CommandPaletteLayout = 'board' | 'chat' | 'ide'
 export type CommandPaletteScope = CommandPaletteLayout | 'global'
 
-const layoutCommands = new Set([
-  'ext.chat2.showAiNativeLayout',
-  'ext.chat2.showIdeLayout',
-  'ext.chat2.toggleAiNativeLayout',
-])
+const layoutCommands = new Set(['ext.chat2.showAiNativeLayout', 'ext.chat2.showIdeLayout', 'ext.chat2.toggleAiNativeLayout'])
 
 const ideCommandGroups = new Set([
   'Debug',
