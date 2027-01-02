@@ -7,7 +7,7 @@ const extensionId = 'sample.quick-pick-disabled-command'
 
 export const test: Test = async ({ Command, expect, Extension, ExtensionDetail, Locator, QuickPick }) => {
   const extensionUri = new URL('../fixtures/sample.quick-pick-disabled-command', import.meta.url).href
-  await Extension.addWebExtension(extensionUri)
+  await using _extension = await Extension.addWebExtension(extensionUri)
   await QuickPick.open()
   await QuickPick.setValue(`>${commandLabel}`)
 
